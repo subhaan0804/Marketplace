@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './App.css';
-import AuthContainer from './components/auth/AuthContainer';
+import { AuthContainer } from './components/auth';
 
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
