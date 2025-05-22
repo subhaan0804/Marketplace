@@ -42,7 +42,7 @@ const signup = async (req, res) => {
     let errorMessage = "Signup failed.";
   
     // Firebase-specific error handling
-    if (error.code === 'auth/email-already-exists') {
+    if (error.code === 'auth/email-already-in-use') {
       errorMessage = "Email is already in use.";
     } else if (error.code === 'auth/invalid-email') {
       errorMessage = "Invalid email format.";
