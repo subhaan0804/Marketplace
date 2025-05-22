@@ -15,7 +15,7 @@ const SignIn = (props) => {
   const [apiError, setApiError] = useState(null);
   const [showResetModal, setShowResetModal] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const { login } = useAuth();
+  const { login, sendPasswordReset } = useAuth(); 
 
   useEffect(() => {
     // Check if we're coming from a successful registration
@@ -69,28 +69,21 @@ const SignIn = (props) => {
       setIsLoading(true);
       setApiError(null);
       
-      // Import at component level to avoid circular dependencies
-      const { signIn } = await import('../../services/authService');
-      
       try {
-        const result = await signIn(formData);
+        await login(formData.email, formData.password);
         
-        if (result.success) {
-          console.log('Sign in successful', result.user);
-          
-          // Log in the user with the credentials
-          login(result.user);
-          
-          // After successful authentication, notify parent
-          if (props.onAuthSuccess) {
-            props.onAuthSuccess(result.user);
-          }
-        } else {
-          setApiError(result.error);
+        if (props.onAuthSuccess) {
+          props.onAuthSuccess(); 
         }
       } catch (error) {
         console.error('Login error:', error);
-        setApiError('An unexpected error occurred. Please try again.');
+        let errorMessage = 'An unexpected error occurred. Please try again.';
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+          errorMessage = 'Invalid email or password.';
+        } else if (error.code === 'auth/too-many-requests') {
+          errorMessage = 'Too many login attempts. Please try again later.';
+        }
+        setApiError(errorMessage);
       } finally {
         setIsLoading(false);
       }
@@ -103,16 +96,17 @@ const SignIn = (props) => {
     e.preventDefault();
     if (formData.email) {
       setIsLoading(true);
-      const { resetPassword } = await import('../../services/authService');
+      setApiError(null); // Clear previous API errors
       try {
-        const result = await resetPassword(formData.email);
-        if (result.success) {
-          setShowResetModal(true);
-        } else {
-          setApiError(result.error);
-        }
+        await sendPasswordReset(formData.email);
+        setShowResetModal(true);
       } catch (error) {
-        setApiError('Failed to send password reset email.');
+        console.error('Password reset error:', error);
+        let errorMessage = 'Failed to send password reset email.';
+        if (error.code === 'auth/user-not-found') {
+          errorMessage = 'No user found with this email address.';
+        }
+        setApiError(errorMessage);
       } finally {
         setIsLoading(false);
       }

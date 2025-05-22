@@ -14,7 +14,12 @@ const SignUp = (props) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState({});  const handleChange = (e) => {
+  const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const { signup } = useAuth(); 
+
+  const handleChange = (e) => {
     const { name, value } = e.target;
     
     // Special handling for phone number
@@ -84,9 +89,7 @@ const SignUp = (props) => {
     }
 
     return newErrors;
-  };  const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
-  const { login } = useAuth();
+  };  
   
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -96,23 +99,35 @@ const SignUp = (props) => {
       setIsLoading(true);
       setApiError(null);
       
-      // Import at component level to avoid circular dependencies
-      const { signUp } = await import('../../services/authService');
-      
       try {
-        const result = await signUp(formData);
+        // Prepare additional data for the backend profile
+        const additionalData = {
+          username: formData.username,
+          phoneno: formData.phoneNumber // Ensure backend expects 'phoneno' or adjust here
+        };
+
+        // Call the signup function from AuthContext, passing email, password, and additionalData
+        const userCredential = await signup(formData.email, formData.password, additionalData);
         
-        if (result.success) {          console.log('Sign up successful', result.user);
-          
-          // After successful registration, switch to sign in with success parameter
-          window.history.replaceState({}, '', window.location.pathname + '?registered=true');
-          onSwitchToSignIn();
-        } else {
-          setApiError(result.error);
-        }
+        // AuthContext's onAuthStateChanged will now handle calling the /process-user backend endpoint.
+        // The UI can proceed to switch to sign-in as before.
+        console.log('Firebase user creation initiated for:', formData.email);
+
+        // After successful Firebase registration initiation, switch to sign in
+        onSwitchToSignIn();
+
       } catch (error) {
         console.error('Signup error:', error);
-        setApiError('An unexpected error occurred. Please try again.');
+        // Map Firebase error codes to user-friendly messages
+        let errorMessage = 'An unexpected error occurred. Please try again.';
+        if (error.code === 'auth/email-already-in-use') {
+          errorMessage = 'This email address is already in use.';
+        } else if (error.code === 'auth/weak-password') {
+          errorMessage = 'The password is too weak. Please choose a stronger password.';
+        } else if (error.code === 'auth/invalid-email') {
+          errorMessage = 'The email address is not valid.';
+        }
+        setApiError(errorMessage);
       } finally {
         setIsLoading(false);
       }
