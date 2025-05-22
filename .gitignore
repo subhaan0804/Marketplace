@@ -58,6 +58,37 @@ web_app/*.local
 # Mobile app specific #
 ######################
 # Flutter/Dart/Pub related
+# Flutter/Dart specific
+**/build/
+**/ios/Flutter/.last_build_id
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/coverage/
+**/*.iml
+**/*.ipr
+**/*.iws
+**/.idea/
+**/.vscode/
+**/.DS_Store
+**/pubspec.lock
+
+# Flutter Web
+**/web/**/lib/generated_plugin_registrant.dart
+
+# Android specific
+**/android/**/gradle-wrapper.jar
+**/android/.gradle
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+**/*.jks
 mobile_app/**/doc/api/
 mobile_app/**/ios/Flutter/.last_build_id
 mobile_app/.dart_tool/
