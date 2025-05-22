@@ -1,0 +1,4 @@
+.env
+backend/node_modules/
+backend/config/firebaseConfig.js
+backend/config/serviceAccountKey.json

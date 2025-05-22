@@ -1,15 +1,6 @@
-const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } = require("firebase/auth");
+const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } = require("firebase/auth");
 const { initializeApp } = require("firebase/app");
-
-const firebaseConfig = {
-    apiKey: "REMOVED_FIREBASE_API_KEY",
-    authDomain: "marketplace-9117e.firebaseapp.com",
-    projectId: "marketplace-9117e",
-    storageBucket: "marketplace-9117e.firebasestorage.app",
-    messagingSenderId: "748569860324",
-    appId: "1:748569860324:web:0e149c6ddf90d6d5cf34f1",
-    measurementId: "G-P23947L0V8"
-};
+const {firebaseConfig} = require("../config/firebaseConfig.js")
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
@@ -34,10 +25,21 @@ async function loginWithGoogle(idToken) {
   return { uid, email, name, picture };
 }
 
+async function sendPasswordReset(email) {
+  try {
+    console.log("sending reset password request...")
+    await sendPasswordResetEmail(auth, email);
+    return { success: true, message: "Password reset email sent!" };
+  } catch (error) {
+    console.error("Error sending password reset email:", error.message);
+    return { success: false, message: error.message };
+  }
+}
 
 
 module.exports = {
   signupWithEmail,
   loginWithEmail,
-  loginWithGoogle
+  loginWithGoogle,
+  sendPasswordReset
 };

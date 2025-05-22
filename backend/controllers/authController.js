@@ -19,10 +19,6 @@ const signup = async (req, res) => {
     console.log(`Signup with email: ${email} and password: ${password}`);
     console.log("creating new user...");
 
-    // todo:
-    // email already in use
-    // email invalid
-
     const user = await authService.signupWithEmail(email, password);
     console.log("storing user data in the db...");
     // Firestore reference
@@ -138,9 +134,32 @@ const googleLogin = async (req, res) => {
   }
 };
 
+const resetPassword = async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ error: "Email is required" });
+  }
+
+  try {
+    const result = await authService.sendPasswordReset(email);
+
+    if (result.success) {
+      res.status(200).json({ message: result.message });
+    } else {
+      res.status(400).json({ error: result.message });
+    }
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 module.exports = {
   signup,
   login,
   logout,
-  googleLogin
+  googleLogin,
+  resetPassword
 };
+
+

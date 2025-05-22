@@ -1,10 +1,13 @@
+// codesmiths general credentials
 const firebaseConfig = {
   apiKey: "REMOVED_FIREBASE_API_KEY",
-  authDomain: "marketplace-9117e.firebaseapp.com",
-  projectId: "marketplace-9117e",
-  storageBucket: "marketplace-9117e.firebasestorage.app",
-  messagingSenderId: "748569860324",
-  appId: "1:748569860324:web:0e149c6ddf90d6d5cf34f1",
-  measurementId: "G-P23947L0V8"
+  authDomain: "marketplace-449aa.firebaseapp.com",
+  projectId: "marketplace-449aa",
+  storageBucket: "marketplace-449aa.firebasestorage.app",
+  messagingSenderId: "186908253380",
+  appId: "1:186908253380:web:b7fc93d3bacad6000abd91"
 };
 
+module.exports = {
+  firebaseConfig
+}
