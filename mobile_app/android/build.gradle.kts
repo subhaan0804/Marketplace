@@ -20,3 +20,7 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
+plugins {
+    id("com.google.gms.google-services") version "4.4.1" apply false // Check for the latest version
+}
+
