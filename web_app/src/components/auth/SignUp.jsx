@@ -14,25 +14,32 @@ const SignUp = (props) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState({});
-  const handleChange = (e) => {
+  const [errors, setErrors] = useState({});  const handleChange = (e) => {
     const { name, value } = e.target;
     
-    // Only allow numbers for phone number field
-    if (name === 'phoneNumber' && value !== '') {
-      // Check if input contains only numbers
+    // Special handling for phone number
+    if (name === 'phoneNumber') {
+      // Remove non-numeric characters and limit to 10 digits
       const numericValue = value.replace(/[^0-9]/g, '');
+      const limitedValue = numericValue.slice(0, 10);
       
-      if (value !== numericValue) {
-        // If non-numeric characters were entered, use the filtered value
-        setFormData({
-          ...formData,
-          [name]: numericValue,
+      // Always use the cleaned and limited value for phone numbers
+      setFormData({
+        ...formData,
+        [name]: limitedValue,
+      });
+      
+      // Clear error when user types valid input
+      if (errors[name]) {
+        setErrors({
+          ...errors,
+          [name]: '',
         });
-        return;
       }
+      return;
     }
     
+    // Handle all other fields normally
     setFormData({
       ...formData,
       [name]: value,
@@ -72,6 +79,8 @@ const SignUp = (props) => {
     
     if (!formData.phoneNumber.trim()) {
       newErrors.phoneNumber = 'Phone number is required';
+    } else if (formData.phoneNumber.length < 10) {
+      newErrors.phoneNumber = 'Phone number must be 10 digits';
     }
 
     return newErrors;
@@ -93,16 +102,11 @@ const SignUp = (props) => {
       try {
         const result = await signUp(formData);
         
-        if (result.success) {
-          console.log('Sign up successful', result.user);
+        if (result.success) {          console.log('Sign up successful', result.user);
           
-          // Log in the user with the new credentials
-          login(result.user);
-          
-          // Complete the sign up process
-          if (props.onAuthSuccess) {
-            props.onAuthSuccess(result.user);
-          }
+          // After successful registration, switch to sign in with success parameter
+          window.history.replaceState({}, '', window.location.pathname + '?registered=true');
+          onSwitchToSignIn();
         } else {
           setApiError(result.error);
         }
@@ -227,9 +231,9 @@ const SignUp = (props) => {
               pattern="[0-9]*"
               inputMode="numeric"
               className={errors.phoneNumber ? 'input-error' : ''}
-            />
-            <label htmlFor="phoneNumber">Phone Number</label>
-            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}          </div>          {apiError && (
+            />            <label htmlFor="phoneNumber">Phone Number</label>
+            <span className="phone-hint">(10 digits max)</span>
+            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}</div>          {apiError && (
             <div className="api-error-message">
               {apiError}
             </div>

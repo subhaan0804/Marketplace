@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import './Auth.css';
 
@@ -11,6 +11,21 @@ const SignIn = (props) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const { login } = useAuth();
+
+  useEffect(() => {
+    // Check if we're coming from a successful registration
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('registered') === 'true') {
+      setRegistrationSuccess(true);
+      // Clear the URL parameter
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,9 +59,7 @@ const SignIn = (props) => {
     }
 
     return newErrors;
-  };  const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
-  const { login } = useAuth();
+  };  
   
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,8 +98,56 @@ const SignIn = (props) => {
       setErrors(newErrors);
     }
   };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (formData.email) {
+      setIsLoading(true);
+      const { resetPassword } = await import('../../services/authService');
+      try {
+        const result = await resetPassword(formData.email);
+        if (result.success) {
+          setShowResetModal(true);
+        } else {
+          setApiError(result.error);
+        }
+      } catch (error) {
+        setApiError('Failed to send password reset email.');
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      setErrors({
+        ...errors,
+        email: 'Please enter your email to reset password'
+      });
+    }
+  };
+
   return (
     <div className="auth-container">
+      {registrationSuccess && (
+        <div className="success-message">
+          Registration successful! Please sign in with your credentials.
+        </div>
+      )}
+      {showResetModal && (
+        <div className="reset-modal-overlay">
+          <div className="reset-modal">
+            <h2>Check Your Email</h2>
+            <p>
+              We've sent a password reset link to: <br /> <span className="email-highlight">{formData.email}</span>
+            </p>
+            <p>
+              Please check your inbox and follow the instructions to reset your password. 
+              The link will expire in 24 hours for security reasons.
+            </p>
+            <button onClick={() => setShowResetModal(false)}>
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
       <div className="auth-form-container">
         <h1>
           <span className="auth-highlight">Sign</span> In
@@ -135,36 +196,13 @@ const SignIn = (props) => {
             <span className="password-hint">Atleast 6 characters</span>
             {errors.password && <span className="error-message">{errors.password}</span>}
           </div>            <div className="forgot-password">
-            <a 
-              href="#" 
-              onClick={async (e) => {
-                e.preventDefault();
-                if (formData.email) {
-                  setIsLoading(true);
-                  const { resetPassword } = await import('../../services/authService');
-                  try {
-                    const result = await resetPassword(formData.email);
-                    if (result.success) {
-                      alert(`Password reset email sent to ${formData.email}`);
-                    } else {
-                      setApiError(result.error);
-                    }
-                  } catch (error) {
-                    setApiError('Failed to send password reset email.');
-                  } finally {
-                    setIsLoading(false);
-                  }
-                } else {
-                  setErrors({
-                    ...errors,
-                    email: 'Please enter your email to reset password'
-                  });
-                }
-              }}
-            >
-              Forgot password?
-            </a>
-          </div>{apiError && (
+              <a 
+                href="#" 
+                onClick={handleResetPassword}
+              >
+                Forgot password?
+              </a>
+            </div>{apiError && (
             <div className="api-error-message">
               {apiError}
             </div>

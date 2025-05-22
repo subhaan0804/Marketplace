@@ -65,8 +65,7 @@
 .form-group input:focus,
 .form-group input:not(:placeholder-shown) {
   border: 2px solid #e9b949;
-  padding-top: 1.25rem;
-  padding-bottom: 0.25rem;
+  padding: 0.75rem;
 }
 
 .form-group input:focus ~ label,
@@ -104,6 +103,16 @@
 }
 
 .password-hint {
+  color: #666;
+  font-size: 0.8rem;
+  position: absolute;
+  top: -1.2rem;
+  right: 0;
+  text-align: right;
+  width: 100%;
+}
+
+.phone-hint {
   color: #666;
   font-size: 0.8rem;
   position: absolute;
@@ -312,4 +321,119 @@
 .password-toggle-btn svg {
   width: 18px;
   height: 18px;
+}
+
+/* Reset Modal Styles */
+.reset-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: overlayFadeIn 0.3s ease;
+}
+
+.reset-modal {
+  background: #FFF5E2;
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  animation: modalFadeIn 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reset-modal h2 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.reset-modal p {
+  color: #666;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.reset-modal button {
+  background-color: #e9b949;
+  color: white;
+  border: none;
+  padding: 0.5rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  min-width: 120px;
+  font-weight: 500;
+  font-size: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+}
+
+.reset-modal button:hover {
+  background-color: #fcca55;
+}
+
+.reset-modal button:active {
+  transform: translateY(1px);
+}
+
+.reset-modal .email-highlight {
+  font-weight: 600;
+  color: #000;
+  background-color: rgba(0, 123, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+/* Success message styling */
+.success-message {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  border: 1px solid #c3e6cb;
+  animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
