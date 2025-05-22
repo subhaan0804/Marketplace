@@ -1,0 +1,270 @@
+/* Auth.css - Shared styles for authentication components */
+
+.auth-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: transparent;
+}
+
+.auth-form-container {
+  background-color: #FFF5E2; /* Light beige color as shown in reference images */
+  border-radius: 10px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); /* Re-added subtle shadow for depth */
+  margin-bottom: 1rem;
+}
+
+.auth-form-container h1 {
+  color: #333;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.auth-highlight {
+  color: #F5AC00;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.form-group label {
+  opacity: 55%;
+  position: absolute;
+  left: 12px;
+  top: 0.75rem;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.2s ease;
+  background-color: transparent;
+  padding: 0 5px;
+  pointer-events: none;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.form-group input {
+  color: #000;
+  background-color: transparent;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #666;
+  border-radius: 5px;
+  font-size: 1rem;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group input:not(:placeholder-shown) {
+  border: 2px solid #e9b949;
+  padding-top: 1.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.form-group input:focus ~ label,
+.form-group input:not(:placeholder-shown) ~ label {
+  opacity: 100%;  
+  top: -0.5rem;
+  left: 10px;
+  font-size: 0.7rem;
+  color: #e9b949;
+  background-color: #FFF5E2;
+  padding: 0 5px;
+}
+
+.input-error {
+  border-color: #ff3b30 !important;
+}
+
+.input-error ~ label {
+  color: #ff3b30;
+}
+
+.input-error:focus ~ label,
+.input-error:not(:placeholder-shown) ~ label {
+  color: #ff3b30 !important;
+}
+
+.error-message {
+  color: #ff3b30;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+  text-align: left;
+  position: absolute;
+  bottom: -1.1rem;
+}
+
+.password-hint {
+  color: #666;
+  font-size: 0.8rem;
+  position: absolute;
+  top: -1.2rem;
+  right: 0;
+  text-align: right;
+  width: 100%;
+}
+
+.auth-button {
+  width: 100%;
+  background-color: #F5AC00;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.auth-button:hover {
+  background-color: #fcca55;
+}
+
+.forgot-password {
+  text-align: right;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.forgot-password a {
+  color: #e9b949;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
+
+.auth-switch {
+  color: #000;
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.auth-switch a {
+  color: #e9b949;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.skip-auth-button {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+  width: 100%;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.skip-auth-button:hover {
+  color: #333;
+}
+
+.auth-social-section {
+  width: 100%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 0 1rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  margin: 0 0 0.75rem 0;
+  width: 100%;
+}
+
+.divider-line {
+  flex: 1;
+  height: 2px;
+  background-color: #ddd;
+}
+
+.divider-text {
+  padding: 0 1rem;
+  color: #ddd;
+  font-weight: 500;
+}
+
+.social-text-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.social-common-text {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #ddd;
+}
+
+.social-icons-row {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.social-icon-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.social-icon-button:hover {
+  transform: scale(1.1);
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.social-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Legacy styles kept for reference - can be removed later */
+.auth-social-buttons {
+  display: none;
+}
+
+.social-button {
+  display: none;
+}
+
+.social-button-text {
+  display: none;
+}
+
+/* End of authentication styles */
