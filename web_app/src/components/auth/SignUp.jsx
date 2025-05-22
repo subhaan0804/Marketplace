@@ -17,7 +17,7 @@ const SignUp = (props) => {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
-  const { signup } = useAuth(); 
+  const { signup, signInWithGoogle } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -133,6 +133,30 @@ const SignUp = (props) => {
       }
     } else {
       setErrors(newErrors);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    setApiError(null);
+    try {
+      await signInWithGoogle();
+      // Successful authentication via Google will trigger onAuthStateChanged in AuthContext,
+      // which then calls /process-user. The user will be effectively logged in.
+      // No need to call onSwitchToSignIn() or props.onAuthSuccess() here,
+      // as the global auth state change should handle UI updates (e.g., redirecting to app).
+    } catch (error) {
+      console.error('Google Sign-Up error in SignUp component:', error);
+      let errorMessage = 'Failed to sign up with Google. Please try again.';
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = 'Google sign-up was cancelled.';
+      } else if (error.message && error.message.includes("Google sign-in")) {
+        // This checks if AuthContext already set a more specific error message for Google sign-in
+        errorMessage = error.message; 
+      }
+      setApiError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -285,13 +309,13 @@ const SignUp = (props) => {
         <div className="social-text-container">
           <p className="social-common-text">Continue with</p>
           <div className="social-icons-row">
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading}>
               <img src="/google-icon.svg" alt="Google" className="social-icon" />
             </button>
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>

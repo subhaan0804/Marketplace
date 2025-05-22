@@ -15,7 +15,7 @@ const SignIn = (props) => {
   const [apiError, setApiError] = useState(null);
   const [showResetModal, setShowResetModal] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const { login, sendPasswordReset } = useAuth(); 
+  const { login, sendPasswordReset, signInWithGoogle } = useAuth(); 
 
   useEffect(() => {
     // Check if we're coming from a successful registration
@@ -115,6 +115,36 @@ const SignIn = (props) => {
         ...errors,
         email: 'Please enter your email to reset password'
       });
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    setApiError(null);
+    try {
+      await signInWithGoogle();
+      // onAuthSuccess should be called by the onAuthStateChanged listener in AuthContext
+      // if it leads to a successful login and backend processing.
+      // If props.onAuthSuccess is meant to close a modal or redirect, that logic might need adjustment
+      // based on how currentUser state changes in App.jsx or parent components.
+      if (props.onAuthSuccess) {
+        // This might be called prematurely if onAuthStateChanged hasn't finished its full flow yet.
+        // Consider relying on currentUser state change in a parent component for redirection/modal close.
+        // For now, we keep it, but it's a point of attention.
+        // props.onAuthSuccess(); 
+      }
+    } catch (error) {
+      console.error('Google Sign-In error in component:', error);
+      let errorMessage = 'Failed to sign in with Google. Please try again.';
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = 'Google sign-in was cancelled.';
+      } else if (error.message) {
+        // Use the message from processUserError if set by AuthContext for Google sign-in errors
+        errorMessage = error.message.includes("Google sign-in") ? error.message : errorMessage;
+      }
+      setApiError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -233,13 +263,13 @@ const SignIn = (props) => {
         <div className="social-text-container">
           <p className="social-common-text">Continue with</p>
           <div className="social-icons-row">
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading}>
               <img src="/google-icon.svg" alt="Google" className="social-icon" />
             </button>
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
-            <button className="social-icon-button">
+            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>

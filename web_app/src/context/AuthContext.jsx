@@ -4,9 +4,10 @@ import {
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
-  sendPasswordResetEmail 
+  sendPasswordResetEmail, 
+  signInWithPopup // Import signInWithPopup
 } from 'firebase/auth';
-import { auth } from '../config/firebaseClient';
+import { auth, googleProvider } from '../config/firebaseClient'; // Import googleProvider
 import { setAuthToken as storeTokenGlobally } from '../config/tokenManager';
 import axiosInstance from '../config/axios';
 import { API_ENDPOINTS } from '../config/api';
@@ -25,10 +26,12 @@ export const AuthProvider = ({ children }) => {
   const [authToken, setAuthToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pendingProfileData, setPendingProfileData] = useState(null);
+  const [processUserError, setProcessUserError] = useState(null); // New state for errors
   const justSignedUpUidRef = useRef(null); // Ref to track UID of user being signed up
 
   const callProcessUserEndpoint = useCallback(async (user, additionalData) => {
     if (!user) return;
+    setProcessUserError(null); // Clear previous errors
     try {
       console.log('Calling /process-user with data:', additionalData);
       const response = await axiosInstance.post(API_ENDPOINTS.AUTH.PROCESS_USER, additionalData || {});
@@ -38,13 +41,34 @@ export const AuthProvider = ({ children }) => {
       // setCurrentUser(prevUser => ({ ...prevUser, ...response.data.user }));
     } catch (error) {
       console.error('Error calling /process-user:', error.response?.data || error.message);
-      // Handle error appropriately, maybe set an error state
+      if (error.response?.data?.code === 'AUTH_USER_NOT_FOUND') {
+        console.warn('User not found in Firebase Auth (likely deleted). Forcing client logout.');
+        try {
+          await signOut(auth); 
+          console.log('Forced client signOut due to AUTH_USER_NOT_FOUND.');
+        } catch (signOutError) {
+          console.error('Error during forced client signOut:', signOutError);
+        }
+      } else {
+        // Set a user-friendly error message for other errors
+        const backendMessage = error.response?.data?.message;
+        const backendError = error.response?.data?.error;
+        if (backendMessage) {
+          setProcessUserError(`Error synchronizing profile: ${backendMessage}`);
+        } else if (backendError) {
+          setProcessUserError(`Error synchronizing profile: ${backendError}`);
+        }
+        else {
+          setProcessUserError('An unexpected error occurred while synchronizing your profile. Please try again.');
+        }
+      } 
     }
-  }, []);
+  }, []); // Removed logout from dependencies as we are calling signOut(auth) directly
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
+        setProcessUserError(null); // Clear any previous processing error on new auth state
         setCurrentUser(user);
         const token = await user.getIdToken();
         setAuthToken(token);
@@ -98,25 +122,18 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       // Attempt to call the backend logout endpoint first.
-      // This is useful for server-side session invalidation if needed (e.g., revoking refresh tokens).
       await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT);
       console.log('Backend logout successful or handled.');
     } catch (error) {
-      // Log the error but don't let it block client-side Firebase sign-out.
-      // The backend might error if the token is already invalid or the user session is gone,
-      // which is acceptable if we are proceeding to sign out on the client anyway.
       console.error('Backend logout failed or was not strictly necessary:', error.response?.data || error.message);
     }
     
     try {
       // Always attempt to sign out from Firebase on the client.
-      // This is the most critical step for client-side state.
-      await signOut(auth); // Ensure this is awaited
+      await signOut(auth); 
       console.log('Firebase client signOut successful.');
-      // onAuthStateChanged will handle clearing currentUser, authToken, and global token storage.
     } catch (error) {
       console.error('Firebase client signOut failed:', error);
-      // Handle client-side signOut error if necessary, though it's less common.
     }
   };
 
@@ -136,6 +153,33 @@ export const AuthProvider = ({ children }) => {
     return sendPasswordResetEmail(auth, email);
   };
 
+  // Function for Google Sign-In
+  const signInWithGoogle = async () => {
+    justSignedUpUidRef.current = null; // Clear any "just signed up" marker
+    setPendingProfileData(null); // Clear pending profile data as well
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      // The onAuthStateChanged listener will handle the user object and call /process-user
+      // You can access the Google Access Token if needed from result.credential
+      // const credential = GoogleAuthProvider.credentialFromResult(result);
+      // const token = credential.accessToken;
+      // const user = result.user;
+      console.log("Google sign-in successful, user:", result.user);
+      return result;
+    } catch (error) {
+      // Handle Errors here.
+      console.error("Google sign-in error:", error);
+      // Set an error state or throw the error to be caught by the UI component
+      let errorMessage = "An unexpected error occurred during Google sign-in.";
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = "Google sign-in was cancelled.";
+      }
+      // Update a global error state or throw to be handled by the calling component
+      setProcessUserError(errorMessage); // Or a more specific error state for social login
+      throw error; // Re-throw to allow UI to handle it if needed
+    }
+  };
+
   const value = {
     currentUser,
     authToken,
@@ -144,7 +188,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     signup,
     sendPasswordReset,
-    loading
+    signInWithGoogle, // Add signInWithGoogle to context
+    loading,
+    processUserError, // Expose the error state
   };
 
   return (
