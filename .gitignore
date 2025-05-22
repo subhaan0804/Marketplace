@@ -1,3 +1,7 @@
+.env
+backend/node_modules/
+backend/config/firebaseConfig.js
+backend/config/serviceAccountKey.json
 # Global .gitignore for Marketplace project
 
 ###################
@@ -36,6 +40,7 @@ lerna-debug.log*
 ######################
 backend/node_modules/
 backend/config/serviceAccountKey.json
+backend/config/firebaseConfig.js
 backend/dist/
 backend/coverage/
 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Google Sign-In Test</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <h2>Google Login Test</h2>
+  <button onclick="handleGoogleLogin()">Sign in with Google</button>
+
+  <script>
+    // TODO: Replace this config with your Firebase web app config
+    const firebaseConfig = {
+      apiKey: "REMOVED_FIREBASE_API_KEY",
+      authDomain: "marketplace-9117e.firebaseapp.com",
+      projectId: "marketplace-9117e",
+      storageBucket: "marketplace-9117e.firebasestorage.app",
+      messagingSenderId: "748569860324",
+      appId: "1:748569860324:web:0e149c6ddf90d6d5cf34f1",
+      measurementId: "G-P23947L0V8"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    async function handleGoogleLogin() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        const result = await firebase.auth().signInWithPopup(provider);
+        const user = result.user;
+        const idToken = await user.getIdToken();
+
+        // Send token to your backend
+        const response = await fetch("http://localhost:3000/api/auth/google-login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ idToken })
+        });
+
+        const data = await response.json();
+        console.log("Backend response:", data);
+        alert("Login successful!\nCheck console for backend response.");
+      } catch (error) {
+        console.error("Google Sign-In failed:", error);
+        alert("Login failed. Check console for details.");
+      }
+    }
+  </script>
+</body>
+</html>
