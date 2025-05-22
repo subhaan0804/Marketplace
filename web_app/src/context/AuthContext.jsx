@@ -27,15 +27,24 @@ export const AuthProvider = ({ children }) => {
     
     setLoading(false);
   }, []);
-
   // Function to handle user login
-  const login = (user, token) => {
+  const login = (userData) => {
+    const user = {
+      uid: userData.uid,
+      email: userData.email,
+      username: userData.username || '',
+      // Add any other user properties you want to store
+    };
+    const token = userData.token || '';
+    
     setCurrentUser(user);
     setAuthToken(token);
     
     // Save to localStorage
     localStorage.setItem('authUser', JSON.stringify(user));
     localStorage.setItem('authToken', token);
+    
+    return user;
   };
 
   // Function to handle user logout

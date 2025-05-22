@@ -116,7 +116,7 @@
 .auth-button {
   width: 100%;
   background-color: #F5AC00;
-  color: #000;
+  color: #fff;
   border: none;
   border-radius: 10px;
   padding: 0.75rem;
@@ -267,4 +267,49 @@
   display: none;
 }
 
-/* End of authentication styles */
+
+/* API error message styling */
+.api-error-message {
+  color: #ff3b30;
+  font-size: 0.875rem;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background-color: rgba(255, 59, 48, 0.1);
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* Disabled button styling */
+.auth-button:disabled,
+.skip-auth-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Password toggle button styling */
+.password-toggle-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  padding: 2px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.password-toggle-btn:hover {
+  opacity: 1;
+}
+
+.password-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}

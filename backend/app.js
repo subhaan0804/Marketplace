@@ -1,6 +1,14 @@
 const express = require('express');
+const cors = require('cors');
 const app = express();  
 const authRoutes = require("./routes/authRoutes");
+
+// Enable CORS for frontend requests
+app.use(cors({
+  origin: 'http://localhost:5173', // Vite's default port
+  credentials: true
+}));
+
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);

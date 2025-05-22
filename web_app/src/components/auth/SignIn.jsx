@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import './Auth.css';
 
 const SignIn = (props) => {
@@ -8,6 +9,7 @@ const SignIn = (props) => {
     password: '',
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
@@ -42,16 +44,42 @@ const SignIn = (props) => {
     }
 
     return newErrors;
-  };
-  const handleSubmit = (e) => {
+  };  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const { login } = useAuth();
+  
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateForm();
     
     if (Object.keys(newErrors).length === 0) {
-      // Here you would connect to Firebase for authentication      console.log('Sign in submitted:', formData);
-      // After successful authentication, notify parent
-      if (props.onAuthSuccess) {
-        props.onAuthSuccess(formData);
+      setIsLoading(true);
+      setApiError(null);
+      
+      // Import at component level to avoid circular dependencies
+      const { signIn } = await import('../../services/authService');
+      
+      try {
+        const result = await signIn(formData);
+        
+        if (result.success) {
+          console.log('Sign in successful', result.user);
+          
+          // Log in the user with the credentials
+          login(result.user);
+          
+          // After successful authentication, notify parent
+          if (props.onAuthSuccess) {
+            props.onAuthSuccess(result.user);
+          }
+        } else {
+          setApiError(result.error);
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        setApiError('An unexpected error occurred. Please try again.');
+      } finally {
+        setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
@@ -77,7 +105,7 @@ const SignIn = (props) => {
             {errors.email && <span className="error-message">{errors.email}</span>}
           </div>          <div className="form-group">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="password"
               name="password"
               placeholder=" "
@@ -85,20 +113,76 @@ const SignIn = (props) => {
               onChange={handleChange}
               className={errors.password ? 'input-error' : ''}
             />
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">Password</label>            <button 
+              type="button"
+              className="password-toggle-btn"
+              onClick={() => setShowPassword(prev => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              )}
+            </button>
             <span className="password-hint">Atleast 6 characters</span>
             {errors.password && <span className="error-message">{errors.password}</span>}
-          </div>
-            <div className="forgot-password">
-            <a href="#">Forgot password?</a>
-          </div>
-
-          <button type="submit" className="auth-button">Continue</button>
+          </div>            <div className="forgot-password">
+            <a 
+              href="#" 
+              onClick={async (e) => {
+                e.preventDefault();
+                if (formData.email) {
+                  setIsLoading(true);
+                  const { resetPassword } = await import('../../services/authService');
+                  try {
+                    const result = await resetPassword(formData.email);
+                    if (result.success) {
+                      alert(`Password reset email sent to ${formData.email}`);
+                    } else {
+                      setApiError(result.error);
+                    }
+                  } catch (error) {
+                    setApiError('Failed to send password reset email.');
+                  } finally {
+                    setIsLoading(false);
+                  }
+                } else {
+                  setErrors({
+                    ...errors,
+                    email: 'Please enter your email to reset password'
+                  });
+                }
+              }}
+            >
+              Forgot password?
+            </a>
+          </div>{apiError && (
+            <div className="api-error-message">
+              {apiError}
+            </div>
+          )}
+          
+          <button 
+            type="submit" 
+            className="auth-button"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Signing in...' : 'Continue'}
+          </button>
           
           <button 
             type="button" 
             className="skip-auth-button" 
             onClick={onSkipAuth}
+            disabled={isLoading}
           >
             Skip sign in and continue as guest
           </button>

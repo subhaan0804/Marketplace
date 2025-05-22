@@ -25,15 +25,19 @@ const AuthContainer = (props) => {
       // Fallback to onAuthenticated if onSkipAuth isn't provided
       props.onAuthenticated(false); // Pass false to indicate unauthenticated state
     }
-  };
-  // Handle successful authentication (from either SignIn or SignUp)
-  // This would typically be called after successful form validation
+  };  // Handle successful authentication (from either SignIn or SignUp)
   const handleAuthSuccess = (userData) => {
-    // Directly notify parent component that user is authenticated
-    if (props.onAuthenticated) {
-      props.onAuthenticated();
+    // Store the user data (can be expanded to use AuthContext later)
+    if (userData && userData.uid) {
+      // Save basic user info to localStorage or pass to context
+      localStorage.setItem('user', JSON.stringify(userData));
     }
-  };  const renderAuthComponent = () => {
+    
+    // Notify parent component that user is authenticated
+    if (props.onAuthenticated) {
+      props.onAuthenticated(userData);
+    }
+  };const renderAuthComponent = () => {
     switch (authState) {
       case 'signIn':
         return (
