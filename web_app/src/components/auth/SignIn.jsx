@@ -168,7 +168,7 @@ const SignIn = (props) => {
         </div>
       )}
       <div className="auth-form-container">
-          <img src="../../public/logo-icon.svg" alt="LOGO" />
+          <img src="/logo-icon.svg" alt="logo-icon" />
         <form onSubmit={handleSubmit}>          <div className="form-group">
             <input
               type="email"
