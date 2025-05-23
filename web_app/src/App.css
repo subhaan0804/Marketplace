@@ -10,7 +10,12 @@
 }
 
 h1 {
+  color: #003049;
   margin-bottom: 1.5rem;
+}
+
+p{
+  color: #003049;
 }
 
 .logout-button, .login-button {

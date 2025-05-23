@@ -207,12 +207,12 @@
 .divider-line {
   flex: 1;
   height: 2px;
-  background-color: #EAE2B7;
+  background-color: #003049;
 }
 
 .divider-text {
   padding: 0 1rem;
-  color: #EAE2B7;
+  color: #003049;
   font-weight: 500;
 }
 
@@ -232,24 +232,26 @@
 }
 
 .social-icons-row {
+  padding: 0.5rem;
+  border-radius: 5px;
   display: flex;
   justify-content: center;
   gap: 2rem;
-  width: 100%;
+  width: 50%;
 }
 
 .social-icon-button {
-  background: transparent;
+  background: #003049;
   border: none;
   cursor: pointer;
-  padding: 8px;
-  border-radius: 50%;
+  padding: 12px;
+  border-radius: 4px;
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .social-icon-button:hover {
-  transform: scale(1.1);
-  background-color: rgba(0, 0, 0, 0.05);
+  transform: scale(1.2);
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 .social-icon {
