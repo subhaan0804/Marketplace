@@ -290,7 +290,6 @@ class _SignInPageState extends State<SignInPage> {
       ),
     );
   }
-
   void _showForgotPasswordDialog(BuildContext context) {
     final TextEditingController emailController = TextEditingController();
     final authService = Provider.of<AuthService>(context, listen: false);
@@ -299,79 +298,114 @@ class _SignInPageState extends State<SignInPage> {
 
     showDialog(
       context: context,
+      barrierColor: Colors.black87,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: const Text("Forgot Password"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text("Enter your email address below to receive a password reset link."),
-              const SizedBox(height: 16),
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: "Email",
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
+        return Dialog(
+          backgroundColor: const Color(0xFF003049),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text("Cancel"),
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-            ),
-            ElevatedButton(
-              child: const Text("Send Reset Link"),
-              onPressed: () async {
-                final email = emailController.text.trim();
-                if (email.isNotEmpty) {
-                  final String? message = await authService.sendPasswordResetEmail(email);
-                  // Log the message received from the service
-                  print("[SignInPage] Forgot Password: Message from authService: '$message'");
-
-                  // Pop the dialog first
-                  Navigator.of(dialogContext).pop();
-
-                  // Check mounted status immediately after pop
-                  print("[SignInPage] Forgot Password: Dialog popped. Mounted status: $mounted");
-
-                  // Use the local context for ScaffoldMessenger
-                  if (mounted) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      print("[SignInPage] Forgot Password: Post-frame callback. Mounted status: $mounted. Attempting to show SnackBar.");
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(message ?? "Processing..."),
-                            duration: const Duration(seconds: 4), // Increased duration
-                          ),
-                        );
-                      } else {
-                        print("[SignInPage] Forgot Password: Not mounted in post-frame callback. SnackBar not shown.");
-                      }
-                    });
-                  } else {
-                    print("[SignInPage] Forgot Password: Not mounted after dialog pop. SnackBar not shown.");
-                  }
-                } else {
-                  // Keep this SnackBar for empty email as is, or also use postFrameCallback if needed
-                  if (mounted) {
-                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  "Forgot Password",
+                  style: TextStyle(
+                    color: Color(0xFFEAE2B7),
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Enter your email address below to receive a password reset link.",
+                  style: TextStyle(
+                    color: Color(0xFFEAE2B7),
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  decoration: const InputDecoration(
+                    labelText: "Email",
+                    labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Color(0xFFF77F00)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      ),
+                      child: const Text(
+                        "Cancel",
+                        style: TextStyle(
+                          color: Color(0xFFEAE2B7),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        final email = emailController.text.trim();
+                        if (email.isNotEmpty) {
+                          final String? message = await authService.sendPasswordResetEmail(email);
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                          if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("Please enter your email address.")),
+                              SnackBar(
+                                content: Text(message ?? "Processing..."),
+                                duration: const Duration(seconds: 4),
+                                backgroundColor: const Color(0xFF003049),
+                              ),
                             );
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please enter your email address"),
+                              backgroundColor: Color(0xFF003049),
+                            ),
+                          );
                         }
-                     });
-                  }
-                }
-              },
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF77F00),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        "Send Reset Link",
+                        style: TextStyle(
+                          color: Color(0xFFEAE2B7),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
