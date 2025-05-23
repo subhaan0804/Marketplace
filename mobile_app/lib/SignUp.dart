@@ -221,7 +221,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     );
                   }),
                   SizedBox(width: 24),
-                  _socialButton("asset/Microsoft_icon.svg.svg", authService.isLoading ? null : () {
+                  _socialButton("asset/microsoft-icon.svg", authService.isLoading ? null : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Microsoft Sign In Clicked')),
                     );

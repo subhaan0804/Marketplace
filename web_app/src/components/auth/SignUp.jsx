@@ -163,9 +163,7 @@ const SignUp = (props) => {
   return (
     <div className="auth-container">
       <div className="auth-form-container">
-        <h1>
-          <span className="auth-highlight">Sign</span> Up
-        </h1>
+          <img src="../../public/logo-icon.svg" alt="LOGO" />
         <form onSubmit={handleSubmit}>          <div className="form-group">
             <input
               type="text"
@@ -283,7 +281,7 @@ const SignUp = (props) => {
             className="auth-button" 
             disabled={isLoading}
           >
-            {isLoading ? 'Signing up...' : 'Continue'}
+            {isLoading ? 'Signing up...' : 'Sign Up'}
           </button>
           
           <button 
@@ -316,7 +314,7 @@ const SignUp = (props) => {
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
+              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>
         </div>

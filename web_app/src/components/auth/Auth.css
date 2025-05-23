@@ -10,8 +10,8 @@
 }
 
 .auth-form-container {
-  background-color: #FFF5E2; /* Light beige color as shown in reference images */
-  border-radius: 10px;
+  background-color: #003049; /* Light beige color as shown in reference images */
+  border-radius: 20px;
   padding: 2rem;
   width: 100%;
   max-width: 450px;
@@ -19,16 +19,10 @@
   margin-bottom: 1rem;
 }
 
-.auth-form-container h1 {
-  color: #333;
-  margin-bottom: 2rem;
-  font-size: 2rem;
-  font-weight: 700;
-  text-align: left;
-}
-
-.auth-highlight {
-  color: #F5AC00;
+.auth-form-container img {
+  width: 10rem;
+  height: 3.3rem;
+  margin-bottom: 1rem;
 }
 
 .form-group {
@@ -42,7 +36,7 @@
   left: 12px;
   top: 0.75rem;
   font-weight: 500;
-  color: #666;
+  color: #EAE2B7;
   transition: all 0.2s ease;
   background-color: transparent;
   padding: 0 5px;
@@ -52,11 +46,11 @@
 }
 
 .form-group input {
-  color: #000;
+  color: #EAE2B7;
   background-color: transparent;
   width: 100%;
   padding: 0.75rem;
-  border: 2px solid #666;
+  border: 2px solid #EAE2B7;
   border-radius: 5px;
   font-size: 1rem;
   outline: none;
@@ -64,7 +58,7 @@
 
 .form-group input:focus,
 .form-group input:not(:placeholder-shown) {
-  border: 2px solid #e9b949;
+  border: 2px solid #FCBF49;
   padding: 0.75rem;
 }
 
@@ -74,26 +68,26 @@
   top: -0.5rem;
   left: 10px;
   font-size: 0.7rem;
-  color: #e9b949;
-  background-color: #FFF5E2;
+  color: #FCBF49;
+  background-color: #003049;
   padding: 0 5px;
 }
 
 .input-error {
-  border-color: #ff3b30 !important;
+  border-color: #D62828 !important;
 }
 
 .input-error ~ label {
-  color: #ff3b30;
+  color: #D62828;
 }
 
 .input-error:focus ~ label,
 .input-error:not(:placeholder-shown) ~ label {
-  color: #ff3b30 !important;
+  color: #D62828 !important;
 }
 
 .error-message {
-  color: #ff3b30;
+  color: #D62828;
   font-size: 0.8rem;
   margin-top: 0.25rem;
   display: block;
@@ -103,7 +97,7 @@
 }
 
 .password-hint {
-  color: #666;
+  color: #EAE2B7;
   font-size: 0.8rem;
   position: absolute;
   top: -1.2rem;
@@ -113,7 +107,7 @@
 }
 
 .phone-hint {
-  color: #666;
+  color: #EAE2B7;
   font-size: 0.8rem;
   position: absolute;
   top: -1.2rem;
@@ -124,8 +118,8 @@
 
 .auth-button {
   width: 100%;
-  background-color: #F5AC00;
-  color: #fff;
+  background-color: #F77F00;
+  color: #EAE2B7;
   border: none;
   border-radius: 10px;
   padding: 0.75rem;
@@ -137,7 +131,7 @@
 }
 
 .auth-button:hover {
-  background-color: #fcca55;
+  background-color: #fd992f;
 }
 
 .forgot-password {
@@ -147,48 +141,50 @@
 }
 
 .forgot-password a {
-  color: #e9b949;
+  color: #F77F00;
   text-decoration: none;
   font-weight: 500;
 }
 
 .forgot-password a:hover {
   text-decoration: underline;
+  filter: brightness(1.25);
 }
 
 .auth-switch {
-  color: #000;
+  color: #EAE2B7;
   margin-top: 1.5rem;
   text-align: center;
   font-size: 1rem;
 }
 
 .auth-switch a {
-  color: #e9b949;
+  color: #F77F00;
   font-weight: 600;
   text-decoration: none;
 }
 
 .auth-switch a:hover {
   text-decoration: underline;
+  filter: brightness(1.25);
 }
 
 .skip-auth-button {
   background: transparent;
   border: none;
-  color: #666;
+  color: #F77F00;
   font-size: 1rem;
   font-weight: 500;
   margin-top: 0.75rem;
   cursor: pointer;
-  text-decoration: underline;
   width: 100%;
   padding: 0.5rem;
   text-align: center;
 }
 
 .skip-auth-button:hover {
-  color: #333;
+  text-decoration: underline;
+  filter: brightness(1.25);
 }
 
 .auth-social-section {
@@ -211,12 +207,12 @@
 .divider-line {
   flex: 1;
   height: 2px;
-  background-color: #ddd;
+  background-color: #EAE2B7;
 }
 
 .divider-text {
   padding: 0 1rem;
-  color: #ddd;
+  color: #EAE2B7;
   font-weight: 500;
 }
 
@@ -232,7 +228,7 @@
   margin-bottom: 1rem;
   font-size: 1rem;
   font-weight: 500;
-  color: #ddd;
+  color: #EAE2B7;
 }
 
 .social-icons-row {
@@ -303,7 +299,7 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #666;
+  color: #EAE2B7;
   cursor: pointer;
   padding: 2px;
   z-index: 10;
@@ -331,6 +327,7 @@
   right: 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -339,7 +336,7 @@
 }
 
 .reset-modal {
-  background: #FFF5E2;
+  background: #003049;
   padding: 2rem;
   border-radius: 8px;
   max-width: 400px;
@@ -372,20 +369,20 @@
 }
 
 .reset-modal h2 {
-  color: #333;
+  color: #EAE2B7;
   margin-bottom: 1rem;
   font-size: 1.5rem;
 }
 
 .reset-modal p {
-  color: #666;
+  color: #EAE2B7;
   margin-bottom: 1.5rem;
   line-height: 1.5;
 }
 
 .reset-modal button {
-  background-color: #e9b949;
-  color: white;
+  background-color: #FCBF49;
+  color: #EAE2B7;
   border: none;
   padding: 0.5rem 1.5rem;
   border-radius: 4px;
@@ -408,32 +405,8 @@
 .reset-modal .email-highlight {
   font-weight: 600;
   color: #000;
-  background-color: rgba(0, 123, 255, 0.1);
+  background-color: #EAE2B7;
   padding: 2px 6px;
   border-radius: 4px;
   word-break: break-all;
-}
-
-/* Success message styling */
-.success-message {
-  background-color: #d4edda;
-  color: #155724;
-  padding: 1rem;
-  border-radius: 4px;
-  margin-bottom: 1rem;
-  text-align: center;
-  font-size: 0.9rem;
-  border: 1px solid #c3e6cb;
-  animation: fadeInDown 0.3s ease;
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

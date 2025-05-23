@@ -150,11 +150,6 @@ const SignIn = (props) => {
 
   return (
     <div className="auth-container">
-      {registrationSuccess && (
-        <div className="success-message">
-          Registration successful! Please sign in with your credentials.
-        </div>
-      )}
       {showResetModal && (
         <div className="reset-modal-overlay">
           <div className="reset-modal">
@@ -173,9 +168,7 @@ const SignIn = (props) => {
         </div>
       )}
       <div className="auth-form-container">
-        <h1>
-          <span className="auth-highlight">Sign</span> In
-        </h1>
+          <img src="../../public/logo-icon.svg" alt="LOGO" />
         <form onSubmit={handleSubmit}>          <div className="form-group">
             <input
               type="email"
@@ -237,7 +230,7 @@ const SignIn = (props) => {
             className="auth-button"
             disabled={isLoading}
           >
-            {isLoading ? 'Signing in...' : 'Continue'}
+            {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
           
           <button 
@@ -270,7 +263,7 @@ const SignIn = (props) => {
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
+              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>
         </div>
