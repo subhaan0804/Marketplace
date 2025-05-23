@@ -43,15 +43,21 @@ class _SignInPageState extends State<SignInPage> {
     final authService = context.watch<AuthService>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8EBDD),
+      backgroundColor: const Color(0xFF003049),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 80),
-            const Text("Sign In", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
+          children: [            const SizedBox(height: 40),
+            // Logo
+            Center(
+              child: SvgPicture.asset(
+                'asset/logo-icon.svg',
+                height: 100,
+                width: 100,
+              ),
+            ),
+            const SizedBox(height: 24),
             if (authService.errorMessage != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -71,43 +77,94 @@ class _SignInPageState extends State<SignInPage> {
                 ),
               ),
             const SizedBox(height: 20),
-            _buildTextField(_emailController, "Email"),
+            TextField(
+              controller: _emailController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              decoration: const InputDecoration(
+                labelText: "Email",
+                labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
-            _buildPasswordTextField(), // Updated to use new method
+            TextField(
+              controller: _passwordController,
+              obscureText: !_isPasswordVisible,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              decoration: InputDecoration(
+                labelText: "Password",
+                labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                    color: Color(0xFFEAE2B7),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isPasswordVisible = !_isPasswordVisible;
+                    });
+                  },
+                ),
+              ),
+            ),
             const SizedBox(height: 10),
-            // Forgot Password Button
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => _showForgotPasswordDialog(context),
                 child: const Text(
                   "Forgot Password?",
-                  style: TextStyle(color: Color(0xFFFFA800)),
+                  style: TextStyle(color: Color(0xFFF77F00)),
                 ),
               ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Don't have an account?"),
+                const Text(
+                  "Don't have an account?",
+                  style: TextStyle(color: Color(0xFFEAE2B7)),
+                ),
                 TextButton(
                   onPressed: authService.isLoading ? null : () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const SignUpPage()),
                   ),
-                  child: const Text("create account", style: TextStyle(color: Color(0xFFFFA800))),
+                  child: const Text(
+                    "create account",
+                    style: TextStyle(color: Color(0xFFF77F00)),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            // Remove the global loading indicator, it will be handled by the button itself
-            // if (authService.isLoading)
-            //  const Center(child: CircularProgressIndicator())
-            // else
-            _buildSignInButton(
-              context, 
-              authService, 
-              isLoading: authService.isLoading // Pass loading state
+            ElevatedButton(
+              onPressed: authService.isLoading ? null : () => _signIn(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF77F00),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                minimumSize: const Size(double.infinity, 50),
+              ),
+              child: Text(
+                authService.isLoading ? "Signing in..." : "Sign In",
+                style: const TextStyle(
+                  color: Color(0xFFEAE2B7),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             ElevatedButton(
@@ -117,21 +174,30 @@ class _SignInPageState extends State<SignInPage> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF3E2B2),
+                backgroundColor: Colors.transparent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: const BorderSide(color: Color(0xFFEAE2B7)),
+                ),
               ),
-              child: const Text("Skip for now", style: TextStyle(color: Colors.black)),
+              child: const Text(
+                "Skip for now",
+                style: TextStyle(color: Color(0xFFEAE2B7)),
+              ),
             ),
             const SizedBox(height: 24),
             const Row(
               children: [
-                Expanded(child: Divider()),
+                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text("OR"),
+                  child: Text(
+                    "OR",
+                    style: TextStyle(color: Color(0xFFEAE2B7)),
+                  ),
                 ),
-                Expanded(child: Divider()),
+                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
               ],
             ),
             const SizedBox(height: 16),
@@ -145,7 +211,7 @@ class _SignInPageState extends State<SignInPage> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black,
+                      color: const Color(0xFFF77F00),
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: [
                         BoxShadow(
@@ -159,6 +225,7 @@ class _SignInPageState extends State<SignInPage> {
                       'asset/google-icon.svg',
                       width: 24,
                       height: 24,
+                      // You might need to adjust the color of the SVG if needed
                     ),
                   ),
                 ),
@@ -172,7 +239,7 @@ class _SignInPageState extends State<SignInPage> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black,
+                      color: const Color(0xFFF77F00),
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: [
                         BoxShadow(
@@ -199,7 +266,7 @@ class _SignInPageState extends State<SignInPage> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black,
+                      color: const Color(0xFFF77F00),
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: [
                         BoxShadow(
@@ -219,41 +286,6 @@ class _SignInPageState extends State<SignInPage> {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField(TextEditingController controller, String label,
-      {bool isPassword = false}) {
-    return TextField(
-      controller: controller,
-      obscureText: isPassword,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: label == "Password" ? "At least 6 characters" : null,
-        border: const OutlineInputBorder(),
-      ),
-    );
-  }
-
-  Widget _buildPasswordTextField() {
-    return TextField(
-      controller: _passwordController,
-      obscureText: !_isPasswordVisible, // Controlled by state
-      decoration: InputDecoration(
-        labelText: "Password",
-        hintText: "At least 6 characters",
-        border: const OutlineInputBorder(),
-        suffixIcon: IconButton(
-          icon: Icon(
-            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-          ),
-          onPressed: () {
-            setState(() {
-              _isPasswordVisible = !_isPasswordVisible;
-            });
-          },
         ),
       ),
     );
@@ -342,31 +374,6 @@ class _SignInPageState extends State<SignInPage> {
           ],
         );
       },
-    );
-  }
-
-  // It's better to make this a standalone function or a method in the class 
-  // if it needs access to class members not passed directly (like _signIn).
-  // For this case, making it a method that takes authService and isLoading is fine.
-  Widget _buildSignInButton(BuildContext context, AuthService authService, {bool isLoading = false}) {
-    return ElevatedButton(
-      onPressed: isLoading ? null : () => _signIn(context), // Disable button when loading
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFFFFA800),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        minimumSize: const Size(double.infinity, 50), // Ensure button has a good size
-      ),
-      child: isLoading
-          ? const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                color: Colors.black, // Or Colors.white depending on button fg
-                strokeWidth: 3,
-              ),
-            )
-          : const Text("Continue", style: TextStyle(color: Colors.black)),
     );
   }
 }

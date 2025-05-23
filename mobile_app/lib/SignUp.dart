@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart'; // Import Provider
-import 'auth_service.dart'; // Import AuthService
-import 'package:flutter/services.dart'; // For TextInputFormatter
+import 'package:provider/provider.dart';
+import 'auth_service.dart';
+import 'package:flutter/services.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -16,7 +16,7 @@ class _SignUpPageState extends State<SignUpPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController(); // Keep for now, though not used
+  final TextEditingController _phoneController = TextEditingController();
 
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
@@ -99,228 +99,270 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     final authService = context.watch<AuthService>();
-    final orange = const Color(0xFFF5A623);
-    final beige = const Color(0xFFF8EBDD);
 
     return Scaffold(
-      backgroundColor: beige,
+      backgroundColor: const Color(0xFF003049),
       appBar: AppBar(
-        backgroundColor: beige, // Match body
-        elevation: 0, // No shadow
+        backgroundColor: const Color(0xFF003049),
+        elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFFEAE2B7)),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ListView(
-            children: [
-              RichText(
-                text: TextSpan(
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-                  children: [
-                    TextSpan(text: "Create", style: TextStyle(color: orange)),
-                    const TextSpan(text: " Account", style: TextStyle(color: Colors.black)),
-                  ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: SvgPicture.asset(
+                'asset/logo-icon.svg',
+                height: 100,
+                width: 100,
+              ),
+            ),
+            const SizedBox(height: 24),
+            if (authService.errorMessage != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Text(
+                  authService.errorMessage!,
+                  style: const TextStyle(color: Colors.red),
+                  textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 10),
-              // Display Firebase Auth Error
-              if (authService.errorMessage != null)
+            if (authService.processUserError != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Text(
+                  authService.processUserError!,
+                  style: const TextStyle(color: Colors.red),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _usernameController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              decoration: const InputDecoration(
+                labelText: 'Username',
+                labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _emailController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              obscureText: !_isPasswordVisible,
+              decoration: InputDecoration(
+                labelText: 'Password',
+                labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                    color: const Color(0xFFEAE2B7),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isPasswordVisible = !_isPasswordVisible;
+                    });
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _confirmPasswordController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              obscureText: !_isConfirmPasswordVisible,
+              decoration: InputDecoration(
+                labelText: 'Confirm Password',
+                labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                    color: const Color(0xFFEAE2B7),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                    });
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _phoneController,
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(15),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Phone Number (Optional)',
+                labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  "Already have an account? ",
+                  style: TextStyle(color: Color(0xFFEAE2B7)),
+                ),
+                GestureDetector(
+                  onTap: authService.isLoading ? null : () => Navigator.pop(context),
+                  child: const Text(
+                    "Sign in",
+                    style: TextStyle(
+                      color: Color(0xFFF77F00),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: authService.isLoading ? null : () => _signUp(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF77F00),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                minimumSize: const Size(double.infinity, 50),
+              ),
+              child: Text(
+                authService.isLoading ? "Signing up..." : "Sign Up",
+                style: const TextStyle(
+                  color: Color(0xFFEAE2B7),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: authService.isLoading ? null : () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Skip for now clicked')),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: const BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+              ),
+              child: const Text(
+                "Skip for now",
+                style: TextStyle(color: Color(0xFFEAE2B7)),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Row(
+              children: [
+                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  padding: EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
-                    authService.errorMessage!,
-                    style: const TextStyle(color: Colors.red, fontSize: 14),
-                    textAlign: TextAlign.center,
+                    "OR",
+                    style: TextStyle(color: Color(0xFFEAE2B7)),
                   ),
                 ),
-              // Display Backend Process User Error
-              if (authService.processUserError != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    authService.processUserError!,
-                    style: const TextStyle(color: Colors.red, fontSize: 14),
-                    textAlign: TextAlign.center,
-                  ),
+                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildSocialButton(
+                  'asset/google-icon.svg',
+                  () async {
+                    if (!authService.isLoading) {
+                      await authService.signInWithGoogle();
+                    }
+                  },
                 ),
-              const SizedBox(height: 14),
-              _buildTextField(_usernameController, "Username"),
-              _buildTextField(_emailController, "Email", keyboardType: TextInputType.emailAddress),
-              _buildPasswordTextField(_passwordController, "Password", _isPasswordVisible, () {
-                setState(() {
-                  _isPasswordVisible = !_isPasswordVisible;
-                });
-              }),
-              _buildPasswordTextField(_confirmPasswordController, "Re-enter password", _isConfirmPasswordVisible, () {
-                setState(() {
-                  _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
-                });
-              }),
-              _buildPhoneTextField(), // Updated to use new method
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Already have an account? "),
-                  GestureDetector(
-                    onTap: authService.isLoading ? null : () => Navigator.pop(context), // Go back to SignInPage
-                    child: Text("Sign in", style: TextStyle(color: orange)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              // Remove the global loading indicator, it will be handled by the button itself
-              // if (authService.isLoading)
-              //   const Center(child: CircularProgressIndicator())
-              // else
-              _buildButton(
-                "Continue", 
-                orange, 
-                Colors.white, 
-                () => _signUp(context),
-                isLoading: authService.isLoading // Pass loading state
-              ),
-              const SizedBox(height: 12),
-              _buildButton(
-                "Skip for now", 
-                beige, 
-                Colors.black, 
-                authService.isLoading ? null : () { // Disable skip if main action is loading
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Skip for now clicked')),
-                  );
-                }
-              ),
-              const SizedBox(height: 24),
-              const Row(
-                children: [
-                  Expanded(child: Divider(thickness: 1)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Text("OR"),
-                  ),
-                  Expanded(child: Divider(thickness: 1)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _socialButton("asset/google-icon.svg", authService.isLoading ? null : () async {
-                    await authService.signInWithGoogle();
-                    // Navigation/error display handled by AuthService & main.dart Consumer
-                  }),
-                  SizedBox(width: 24),
-                  _socialButton("asset/apple-icon.svg", authService.isLoading ? null : () {
+                const SizedBox(width: 24),
+                _buildSocialButton(
+                  'asset/apple-icon.svg',
+                  authService.isLoading ? null : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Apple Sign In Clicked')),
                     );
-                  }),
-                  SizedBox(width: 24),
-                  _socialButton("asset/Microsoft_icon.svg.svg", authService.isLoading ? null : () {
+                  },
+                ),
+                const SizedBox(width: 24),
+                _buildSocialButton(
+                  'asset/Microsoft_icon.svg.svg',
+                  authService.isLoading ? null : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Microsoft Sign In Clicked')),
                     );
-                  }),
-                ],
-              )
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField(TextEditingController controller, String hint, {bool obscure = false, TextInputType keyboardType = TextInputType.text}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextField(
-        controller: controller,
-        obscureText: obscure,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          hintText: hint,
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPasswordTextField(TextEditingController controller, String hint, bool isVisible, VoidCallback toggleVisibility) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextField(
-        controller: controller,
-        obscureText: !isVisible,
-        decoration: InputDecoration(
-          hintText: hint,
-          border: const OutlineInputBorder(),
-          isDense: true,
-          suffixIcon: IconButton(
-            icon: Icon(
-              isVisible ? Icons.visibility : Icons.visibility_off,
+                  },
+                ),
+              ],
             ),
-            onPressed: toggleVisibility,
-          ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildPhoneTextField() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextField(
-        controller: _phoneController,
-        keyboardType: TextInputType.phone,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly, // Allow only digits
-          LengthLimitingTextInputFormatter(15), // Limit length (e.g., 15 for international numbers with country code)
-        ],
-        decoration: const InputDecoration(
-          hintText: "Phone Number (Optional)",
-          border: OutlineInputBorder(),
-          isDense: true,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildButton(String label, Color bg, Color fg, VoidCallback? onPressed, {bool isLoading = false}) {
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed, // Disable button when loading
-      style: ElevatedButton.styleFrom(
-        backgroundColor: bg,
-        foregroundColor: fg,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        minimumSize: const Size(double.infinity, 50), // Ensure button has a good size
-      ),
-      child: isLoading 
-        ? const SizedBox(
-            width: 24, // Consistent size for the spinner
-            height: 24,
-            child: CircularProgressIndicator(
-              color: Colors.white, // Or choose a contrasting color to fg
-              strokeWidth: 3,
-            ),
-          )
-        : Text(label),
-    );
-  }
-
-  Widget _socialButton(String iconPath, VoidCallback? onTap) {
+  Widget _buildSocialButton(String iconPath, VoidCallback? onTap) {
     return InkWell(
-      onTap: onTap, // Use the passed onTap callback
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.black,
+          color: const Color(0xFFF77F00),
           borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
