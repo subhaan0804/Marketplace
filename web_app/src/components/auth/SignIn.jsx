@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import './Auth.css';
 
 const SignIn = (props) => {
@@ -8,24 +9,21 @@ const SignIn = (props) => {
     email: '',
     password: '',
   });
-
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
-  const [showResetModal, setShowResetModal] = useState(false);
-  const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const { login, sendPasswordReset, signInWithGoogle } = useAuth(); 
-
+  const { login, sendPasswordReset, signInWithGoogle } = useAuth();
+  const toast = useToast();
   useEffect(() => {
     // Check if we're coming from a successful registration
     const params = new URLSearchParams(window.location.search);
     if (params.get('registered') === 'true') {
-      setRegistrationSuccess(true);
+      // Show success toast for registration
+      toast.success('Account created successfully! Please sign in.', 5000);
       // Clear the URL parameter
       window.history.replaceState({}, '', window.location.pathname);
     }
-  }, []);
+  }, [toast]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -60,17 +58,16 @@ const SignIn = (props) => {
 
     return newErrors;
   };  
-  
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateForm();
     
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true);
-      setApiError(null);
       
       try {
         await login(formData.email, formData.password);
+        toast.success('Login successful! Welcome back.');
         
         if (props.onAuthSuccess) {
           props.onAuthSuccess(); 
@@ -83,30 +80,27 @@ const SignIn = (props) => {
         } else if (error.code === 'auth/too-many-requests') {
           errorMessage = 'Too many login attempts. Please try again later.';
         }
-        setApiError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
     }
-  };
-
-  const handleResetPassword = async (e) => {
+  };  const handleResetPassword = async (e) => {
     e.preventDefault();
     if (formData.email) {
       setIsLoading(true);
-      setApiError(null); // Clear previous API errors
       try {
         await sendPasswordReset(formData.email);
-        setShowResetModal(true);
+        toast.info(`Password reset email sent to ${formData.email}`, 5000);
       } catch (error) {
         console.error('Password reset error:', error);
         let errorMessage = 'Failed to send password reset email.';
         if (error.code === 'auth/user-not-found') {
           errorMessage = 'No user found with this email address.';
         }
-        setApiError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
@@ -116,13 +110,11 @@ const SignIn = (props) => {
         email: 'Please enter your email to reset password'
       });
     }
-  };
-
-  const handleGoogleSignIn = async () => {
+  };  const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    setApiError(null);
     try {
       await signInWithGoogle();
+      toast.success('Google sign-in successful!');
       // onAuthSuccess should be called by the onAuthStateChanged listener in AuthContext
       // if it leads to a successful login and backend processing.
       // If props.onAuthSuccess is meant to close a modal or redirect, that logic might need adjustment
@@ -142,31 +134,13 @@ const SignIn = (props) => {
         // Use the message from processUserError if set by AuthContext for Google sign-in errors
         errorMessage = error.message.includes("Google sign-in") ? error.message : errorMessage;
       }
-      setApiError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
-
   return (
-    <div className="auth-container">
-      {showResetModal && (
-        <div className="reset-modal-overlay">
-          <div className="reset-modal">
-            <h2>Check Your Email</h2>
-            <p>
-              We've sent a password reset link to: <br /> <span className="email-highlight">{formData.email}</span>
-            </p>
-            <p>
-              Please check your inbox and follow the instructions to reset your password. 
-              The link will expire in 24 hours for security reasons.
-            </p>
-            <button onClick={() => setShowResetModal(false)}>
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="auth-container">{/* Reset modal removed - toast notifications used instead */}
       <div className="auth-form-container">
           <img src="/logo-icon.svg" alt="logo-icon" />
         <form onSubmit={handleSubmit}>          <div className="form-group">
@@ -218,12 +192,7 @@ const SignIn = (props) => {
                 onClick={handleResetPassword}
               >
                 Forgot password?
-              </a>
-            </div>{apiError && (
-            <div className="api-error-message">
-              {apiError}
-            </div>
-          )}
+              </a>            </div>
           
           <button 
             type="submit" 

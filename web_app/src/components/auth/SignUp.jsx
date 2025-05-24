@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import './Auth.css';
 
 const SignUp = (props) => {
@@ -11,13 +12,12 @@ const SignUp = (props) => {
     confirmPassword: '',
     phoneNumber: '',
   });
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
   const { signup, signInWithGoogle } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
+  const toast = useToast();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -90,14 +90,12 @@ const SignUp = (props) => {
 
     return newErrors;
   };  
-  
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateForm();
     
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true);
-      setApiError(null);
       
       try {
         // Prepare additional data for the backend profile
@@ -119,10 +117,13 @@ const SignUp = (props) => {
           // Add a small delay to ensure the process completes before navigation
           setTimeout(() => {
             onSwitchToSignIn();
-          }, 1000);
-        } else {
+          }, 1000);        } else {
           throw new Error('User creation succeeded but user object is missing');
-        }      } catch (error) {
+        }
+        
+        // Show success toast notification
+        toast.success('Account created successfully! Please sign in.');
+      } catch (error) {
         // Enhanced error handling using userCredential context
         let errorMessage = 'An unexpected error occurred. Please try again.';
         
@@ -138,19 +139,19 @@ const SignUp = (props) => {
           errorMessage = 'Network error. Please check your connection and try again.';
         }
         
-        setApiError(errorMessage);
+        // Show error toast notification
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
     }  };
-
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    setApiError(null);
     try {
       await signInWithGoogle();
+      toast.success('Google sign-in successful!');
       // Successful authentication will be handled by AuthContext
     } catch (error) {
       let errorMessage = 'Failed to sign up with Google. Please try again.';
@@ -161,7 +162,7 @@ const SignUp = (props) => {
       } else if (error.code === 'auth/network-request-failed') {
         errorMessage = "Network error during Google sign-in. Please check your connection.";
       }
-      setApiError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -282,12 +283,7 @@ const SignUp = (props) => {
               inputMode="numeric"
               className={errors.phoneNumber ? 'input-error' : ''}
             />            <label htmlFor="phoneNumber">Phone Number</label>
-            <span className="phone-hint">(10 digits max)</span>
-            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}</div>          {apiError && (
-            <div className="api-error-message">
-              {apiError}
-            </div>
-          )}
+            <span className="phone-hint">(10 digits max)</span>            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}</div>
           
           <button 
             type="submit" 
