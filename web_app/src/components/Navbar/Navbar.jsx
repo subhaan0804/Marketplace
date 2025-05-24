@@ -12,35 +12,83 @@ const UserIcon = () => (
 const MenuIcon = () => (
   <span style={{ fontSize: '1.5rem', color: '#EAE2B7' }}>☰</span>
 ); // Replace with actual menu icon
+const CloseIcon = () => (
+  <span style={{ fontSize: '1.5rem', color: '#EAE2B7' }}>✕</span>
+); // Close icon
 const RupeeIcon = () => (
   <span style={{ fontSize: '1.2rem', color: '#EAE2B7', marginRight: '4px' }}>₹</span>
 ); // Rupee icon
+const SearchIcon = () => (
+  <span style={{ fontSize: '1.2rem', color: '#EAE2B7' }}>🔍</span>
+); // Search icon
 
-const Navbar = () => {
-  const { currentUser, logout, isSyncingProfile } = useAuth();
+const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAuth();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
   const mobileMenuRef = useRef(null);
-  
+  const searchRef = useRef(null);
   const isAuthenticated = !!currentUser;
-
-  // Close dropdown when clicking outside
+  const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 640);
+  
+  // Handle window resize for mobile responsiveness
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth <= 640;
+      setIsMobileView(mobile);
+      
+      // Close mobile menu when resizing to desktop
+      if (!mobile && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [mobileMenuOpen]);
+  
+  // Close dropdown and mobile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
+      // Close profile dropdown when clicking outside
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowProfileDropdown(false);
       }
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
+        // Handle mobile menu close when clicking outside
+      const isMenuToggleButton = event.target.closest('.mobile-menu-toggle');
+      if (!isMenuToggleButton && mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
         setMobileMenuOpen(false);
+      }
+    };
+    
+    // Close mobile menu when pressing escape key
+    const handleEscKey = (event) => {      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setShowProfileDropdown(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscKey);
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscKey);
     };
   }, []);
+  
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
     try {
@@ -57,26 +105,45 @@ const Navbar = () => {
     if (currentUser?.username) return currentUser.username;
     if (currentUser?.email) return currentUser.email.split('@')[0];
     return "Profile";
-  };
-  return (
+  };  return (
     <nav className="navbar">
-      <div className="navbar-logo">
+      {/* Logo */}      <div className="navbar-logo">
         <a href="/">
-          <img src="/logo-icon.svg" alt="Marketplace Logo"  />
+          <img src="/logo-icon.svg" alt="Marketplace Logo" />
         </a>
       </div>
 
+      {/* Search Bar - always visible */}
+      <div ref={searchRef} className="navbar-search">
+        <input type="text" placeholder="Search for products..." />
+      </div>
+      
+      {/* Mobile Menu Toggle Button */}
       <button className="mobile-menu-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
         <MenuIcon />
       </button>
-
-      <div className="navbar-search">
-        <input type="text" placeholder="Search for products..." />
-      </div>      <div className={`navbar-actions ${mobileMenuOpen ? 'mobile-open' : ''}`} ref={mobileMenuRef}>
+      
+      {/* Overlay for mobile menu */}
+      {mobileMenuOpen && (
+        <div className={`navbar-overlay ${mobileMenuOpen ? 'active' : ''}`} onClick={() => setMobileMenuOpen(false)}></div>
+      )}
+      
+      {/* Navigation Links */}
+      <div className={`navbar-actions ${mobileMenuOpen ? 'mobile-open' : ''}`} ref={mobileMenuRef}>        {/* Mobile menu close button and header - visible only in mobile menu */}
+        <button 
+          className="mobile-menu-close" 
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label="Close menu"
+        >
+          <CloseIcon />
+        </button>
+        <div className="mobile-menu-header">Menu</div>
+        
         <a href="/sell" className="navbar-sell-link">
           <RupeeIcon />
           <span>Sell</span>
         </a>
+        
         <a href="/cart" className="navbar-cart-icon">
           <CartIcon />
           <span>Cart</span>
