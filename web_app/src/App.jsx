@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import { AuthContainer } from './components/auth';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import Navbar from './components/Navbar/Navbar';
 
 function App() {
   const [skipAuth, setSkipAuth] = useState(false);
@@ -12,12 +13,12 @@ function App() {
   };
 
   const authenticated = !!currentUser;
-
   if (loading) {
     return <div>Loading...</div>;
   }
   return (
       <div className="app">
+        <Navbar />
         {processUserError && (
           <div style={{ 
             color: 'white', 
