@@ -7,7 +7,7 @@ function App() {
   // const [authenticated, setAuthenticated] = useState(false); // This will be driven by AuthContext
   const [skipAuth, setSkipAuth] = useState(false);
   // Get checkUserSessionWithBackend from AuthContext
-  const { currentUser, logout, loading, processUserError } = useAuth(); // Add processUserError
+  const { currentUser, logout, loading, processUserError } = useAuth(); 
 
   // Function to handle skipping authentication
   const handleSkipAuth = () => {

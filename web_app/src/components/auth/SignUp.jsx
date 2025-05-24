@@ -103,31 +103,66 @@ const SignUp = (props) => {
         // Prepare additional data for the backend profile
         const additionalData = {
           username: formData.username,
-          phoneno: formData.phoneNumber // Ensure backend expects 'phoneno' or adjust here
+          phoneNumber: formData.phoneNumber
         };
 
         // Call the signup function from AuthContext, passing email, password, and additionalData
         const userCredential = await signup(formData.email, formData.password, additionalData);
         
-        // AuthContext's onAuthStateChanged will now handle calling the /process-user backend endpoint.
-        // The UI can proceed to switch to sign-in as before.
-        console.log('Firebase user creation initiated for:', formData.email);
+        // Utilize userCredential for immediate feedback and validation
+        if (userCredential?.user) {
+          const { user } = userCredential;
+          
+          // Log successful user creation with details
+          console.log('Firebase user created successfully:', {
+            uid: user.uid,
+            email: user.email,
+            emailVerified: user.emailVerified,
+            creationTime: user.metadata?.creationTime,
+          });
 
-        // After successful Firebase registration initiation, switch to sign in
-        onSwitchToSignIn();
+          // Check if email needs verification
+          if (!user.emailVerified) {
+            // Note: Email verification can be implemented here if needed
+            console.log('User email not verified. Consider implementing email verification flow.');
+          }          // Provide immediate user feedback about successful account creation
+          console.log('Account created successfully! Please check your email for verification if required.');
+          console.log('User UID stored for debugging:', user.uid);
+          
+          // Store the newly created user UID for potential use in error handling
+          localStorage.setItem('last-signup-uid', user.uid);
+          
+          // Add a small delay to ensure the console.log is visible before navigation
+          setTimeout(() => {
+            console.log('Switching to sign-in view...');
+            onSwitchToSignIn();
+          }, 1000); // 1 second delay to see the success message
+        } else {
+          throw new Error('User creation succeeded but user object is missing');
+        }
 
       } catch (error) {
         console.error('Signup error:', error);
-        // Map Firebase error codes to user-friendly messages
+        
+        // Enhanced error handling using userCredential context
         let errorMessage = 'An unexpected error occurred. Please try again.';
+        
         if (error.code === 'auth/email-already-in-use') {
           errorMessage = 'This email address is already in use.';
         } else if (error.code === 'auth/weak-password') {
           errorMessage = 'The password is too weak. Please choose a stronger password.';
         } else if (error.code === 'auth/invalid-email') {
           errorMessage = 'The email address is not valid.';
+        } else if (error.code === 'auth/operation-not-allowed') {
+          errorMessage = 'Email/password accounts are not enabled. Please contact support.';
+        } else if (error.code === 'auth/network-request-failed') {
+          errorMessage = 'Network error. Please check your connection and try again.';
         }
+        
         setApiError(errorMessage);
+        
+        // Clear any stored signup attempt data on error
+        localStorage.removeItem('last-signup-uid');
       } finally {
         setIsLoading(false);
       }

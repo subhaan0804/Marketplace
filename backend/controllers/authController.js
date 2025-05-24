@@ -46,18 +46,44 @@ const processFirebaseUser = async (req, res) => {
   if (!req.user) {
     return res.status(401).json({ error: "Unauthorized. User information not available." });
   }
+  console.log("=== DEBUGGING PROCESS USER ENDPOINT ===");
+  console.log("req.user (from JWT token):", req.user);
+  console.log("req.body (from request body):", req.body);
 
   const { uid, email, name, picture, phone_number } = req.user; // Extract relevant fields from decoded token
+  
+  // Extract additional data from request body (sent from frontend)
+  const { username, phoneno, phoneNumber, email: bodyEmail } = req.body;
+  
+  console.log("Extracted from JWT token:");
+  console.log("- UID:", uid);
+  console.log("- Email:", email);
+  console.log("- Name:", name, "(undefined for email/password signup - this is normal)");
+  console.log("- Picture:", picture, "(undefined for email/password signup - this is normal)");
+  console.log("- Phone Number:", phone_number, "(undefined for email/password signup - this is normal)");
+  
+  console.log("Extracted from request body:");
+  console.log("- Username:", username);
+  console.log("- phoneno:", phoneno);
+  console.log("- phoneNumber:", phoneNumber);
+  console.log("- Email from body:", bodyEmail);
+    try {
+    // Determine if this is a social login (has name/picture) or email/password signup
+    const isSocialLogin = !!(name || picture);
+    console.log("Is social login:", isSocialLogin);
 
-  try {
     const userProfileData = {
       uid,
-      email,
-      name: name, 
-      picture: picture,
-      phoneNumber: phone_number // Added phoneNumber from token if available
+      email: email || bodyEmail, // Use email from JWT first, then from body
+      name: name || username, // For social login use 'name', for email/password use 'username'
+      picture: picture || null, // Only available for social logins
+      phoneNumber: phone_number || phoneno || phoneNumber, // Try all possible phone number fields
+      username: username || name, // For email/password use 'username', for social login could use 'name'
+      // Add metadata to help distinguish login types
+      loginType: isSocialLogin ? 'social' : 'email_password'
     };
-
+    
+    console.log("Final userProfileData being sent to service:", userProfileData);
     const userProfile = await authService.findOrCreateUserProfile(userProfileData);
     
     res.status(200).json({ 
