@@ -1,34 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './App.css';
 import { AuthContainer } from './components/auth';
-import { AuthProvider, useAuth } from './context/AuthContext'; // Import useAuth
+import { AuthProvider, useAuth } from './context/AuthContext';
 
 function App() {
-  // const [authenticated, setAuthenticated] = useState(false); // This will be driven by AuthContext
   const [skipAuth, setSkipAuth] = useState(false);
-  // Get checkUserSessionWithBackend from AuthContext
-  const { currentUser, logout, loading, processUserError } = useAuth(); 
+  const { currentUser, logout, loading, processUserError } = useAuth();
 
-  // Function to handle skipping authentication
   const handleSkipAuth = () => {
     setSkipAuth(true);
   };
 
-  // Determine authenticated status from currentUser
   const authenticated = !!currentUser;
 
-  // Show loading indicator while AuthContext is initializing
   if (loading) {
-    return <div>Loading...</div>; // Or a more sophisticated loading spinner
+    return <div>Loading...</div>;
   }
-
   return (
       <div className="app">
-        {/* Display the error if it exists */}
         {processUserError && (
           <div style={{ 
             color: 'white', 
-            backgroundColor: '#D32F2F', // A reddish error color
+            backgroundColor: '#D32F2F',
             padding: '10px 15px',
             margin: '10px 0',
             borderRadius: '4px',
@@ -43,12 +36,11 @@ function App() {
           <div>
             <h1>My Marketplace App</h1>
             {authenticated ? (
-              <>
-                <p>Welcome! You are now logged in (User: {currentUser.displayName || currentUser.email}).</p> {/* Display user email or name */}
+              <>                <p>Welcome! You are now logged in (User: {currentUser.username || currentUser.email}).</p>
                 <button 
                   onClick={async () => {
-                    await logout(); // Use logout from AuthContext
-                    if (skipAuth) setSkipAuth(false); 
+                    await logout();
+                    if (skipAuth) setSkipAuth(false);
                   }} 
                   className="logout-button"
                 >

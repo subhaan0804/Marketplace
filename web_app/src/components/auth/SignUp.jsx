@@ -104,46 +104,25 @@ const SignUp = (props) => {
         const additionalData = {
           username: formData.username,
           phoneNumber: formData.phoneNumber
-        };
-
-        // Call the signup function from AuthContext, passing email, password, and additionalData
+        };        // Call the signup function from AuthContext, passing email, password, and additionalData
         const userCredential = await signup(formData.email, formData.password, additionalData);
         
         // Utilize userCredential for immediate feedback and validation
         if (userCredential?.user) {
           const { user } = userCredential;
           
-          // Log successful user creation with details
-          console.log('Firebase user created successfully:', {
-            uid: user.uid,
-            email: user.email,
-            emailVerified: user.emailVerified,
-            creationTime: user.metadata?.creationTime,
-          });
-
           // Check if email needs verification
           if (!user.emailVerified) {
             // Note: Email verification can be implemented here if needed
-            console.log('User email not verified. Consider implementing email verification flow.');
-          }          // Provide immediate user feedback about successful account creation
-          console.log('Account created successfully! Please check your email for verification if required.');
-          console.log('User UID stored for debugging:', user.uid);
-          
-          // Store the newly created user UID for potential use in error handling
-          localStorage.setItem('last-signup-uid', user.uid);
-          
-          // Add a small delay to ensure the console.log is visible before navigation
+          }
+
+          // Add a small delay to ensure the process completes before navigation
           setTimeout(() => {
-            console.log('Switching to sign-in view...');
             onSwitchToSignIn();
-          }, 1000); // 1 second delay to see the success message
+          }, 1000);
         } else {
           throw new Error('User creation succeeded but user object is missing');
-        }
-
-      } catch (error) {
-        console.error('Signup error:', error);
-        
+        }      } catch (error) {
         // Enhanced error handling using userCredential context
         let errorMessage = 'An unexpected error occurred. Please try again.';
         
@@ -160,34 +139,27 @@ const SignUp = (props) => {
         }
         
         setApiError(errorMessage);
-        
-        // Clear any stored signup attempt data on error
-        localStorage.removeItem('last-signup-uid');
       } finally {
         setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
-    }
-  };
+    }  };
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setApiError(null);
     try {
       await signInWithGoogle();
-      // Successful authentication via Google will trigger onAuthStateChanged in AuthContext,
-      // which then calls /process-user. The user will be effectively logged in.
-      // No need to call onSwitchToSignIn() or props.onAuthSuccess() here,
-      // as the global auth state change should handle UI updates (e.g., redirecting to app).
+      // Successful authentication will be handled by AuthContext
     } catch (error) {
-      console.error('Google Sign-Up error in SignUp component:', error);
       let errorMessage = 'Failed to sign up with Google. Please try again.';
       if (error.code === 'auth/popup-closed-by-user') {
         errorMessage = 'Google sign-up was cancelled.';
-      } else if (error.message && error.message.includes("Google sign-in")) {
-        // This checks if AuthContext already set a more specific error message for Google sign-in
-        errorMessage = error.message; 
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMessage = "Google sign-in popup was blocked. Please allow popups and try again.";
+      } else if (error.code === 'auth/network-request-failed') {
+        errorMessage = "Network error during Google sign-in. Please check your connection.";
       }
       setApiError(errorMessage);
     } finally {
@@ -195,11 +167,13 @@ const SignUp = (props) => {
     }
   };
 
-  return (
-    <div className="auth-container">
+  return (    <div className="auth-container">
       <div className="auth-form-container">
+        <div className="auth-header">
           <img src="/logo-icon.svg" alt="logo-icon" />
-        <form onSubmit={handleSubmit}>          <div className="form-group">
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
             <input
               type="text"
               id="username"
@@ -211,7 +185,9 @@ const SignUp = (props) => {
             />
             <label htmlFor="username">Username</label>
             {errors.username && <span className="error-message">{errors.username}</span>}
-          </div>          <div className="form-group">
+          </div>
+
+          <div className="form-group">
             <input
               type="email"
               id="email"
@@ -223,7 +199,9 @@ const SignUp = (props) => {
             />
             <label htmlFor="email">Email</label>
             {errors.email && <span className="error-message">{errors.email}</span>}
-          </div>          <div className="form-group">
+          </div>
+
+          <div className="form-group">
             <input
               type={showPassword ? "text" : "password"}
               id="password"
@@ -231,9 +209,9 @@ const SignUp = (props) => {
               placeholder=" "
               value={formData.password}
               onChange={handleChange}
-              className={errors.password ? 'input-error' : ''}
-            />
-            <label htmlFor="password">Password</label>            <button 
+              className={errors.password ? 'input-error' : ''}            />
+            <label htmlFor="password">Password</label>
+            <button 
               type="button"
               className="password-toggle-btn"
               onClick={() => setShowPassword(prev => !prev)}

@@ -16,7 +16,7 @@ const verifyToken = async (req, res, next) => {
     try {
       await admin.auth().getUser(decodedToken.uid);
       // User exists in Firebase Auth, proceed
-      req.user = decodedToken; // Attach decoded token (includes uid, email, etc.) to request object
+      req.user = decodedToken; 
       next();
     } catch (userLookupError) {
       if (userLookupError.code === 'auth/user-not-found') {
