@@ -5,7 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 
 function App() {
   const [skipAuth, setSkipAuth] = useState(false);
-  const { currentUser, logout, loading, processUserError } = useAuth();
+  const { currentUser, logout, loading, processUserError, isSyncingProfile } = useAuth(); // Add isSyncingProfile
 
   const handleSkipAuth = () => {
     setSkipAuth(true);
@@ -36,7 +36,12 @@ function App() {
           <div>
             <h1>My Marketplace App</h1>
             {authenticated ? (
-              <>                <p>Welcome! You are now logged in (User: {currentUser.username || currentUser.email}).</p>
+              <>
+                <p>
+                  Welcome! You are now logged in (User:{" "}
+                  {isSyncingProfile && !currentUser.username ? "Loading user..." : (currentUser.username || currentUser.email)}
+                  ).
+                </p>
                 <button 
                   onClick={async () => {
                     await logout();

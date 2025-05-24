@@ -11,7 +11,7 @@ const logout = async (req, res) => {
     const idToken = authHeader.split(" ")[1];
     try {
       const decodedToken = await admin.auth().verifyIdToken(idToken);
-      await admin.auth().revokeRefreshTokens(decodedToken.sub);  // user UID
+      await admin.auth().revokeRefreshTokens(decodedToken.sub);
       res.status(200).json({ message: "Logout successful, token revoked." });
     } catch (error) {
       res.status(500).json({ error: "Logout failed", details: error.message });
@@ -39,25 +39,21 @@ const resetPassword = async (req, res) => {
 
 
 const processFirebaseUser = async (req, res) => {
-  // uid, email, and picture (if available in token) come from req.user (authMiddleware)
   const { uid, email, picture: tokenPicture } = req.user; 
-  // username, phoneNumber, and potentially photoURL from Google sign-in come from req.body
   const { username, phoneNumber, photoURL: bodyPhotoURL } = req.body; 
 
-
-  // Determine the picture to use: prefer bodyPhotoURL (from Google profile), fallback to tokenPicture
   const finalPhotoURL = bodyPhotoURL || tokenPicture || null;
-  const isSocialLogin = tokenPicture !== undefined || bodyPhotoURL !== undefined; // Broader check for social login
+  const isSocialLogin = tokenPicture !== undefined || bodyPhotoURL !== undefined;
 
   const userProfileData = {
     uid,
     email,
-    picture: finalPhotoURL, // Use the determined picture
+    picture: finalPhotoURL,
     phoneNumber: phoneNumber || null, 
-    username: username || null, // Will be populated from Google via req.body for new users
+    username: username || null,
     loginType: isSocialLogin ? 'social' : 'email_password'
   };
-  console.log("Processing user profile data:", userProfileData);
+  
   try {
     const result = await authService.findOrCreateUserProfile(userProfileData);
     res.status(200).json({ message: "User processed successfully", user: result });

@@ -45,18 +45,19 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [authToken, setAuthToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isSyncingProfile, setIsSyncingProfile] = useState(false); // New state for profile sync
   
   // Profile synchronization state
   const [pendingProfileData, setPendingProfileData] = useState(null);
   const [processUserError, setProcessUserError] = useState(null);
   
-  // Tracking refs to prevent duplicate API calls
   const justSignedUpUidRef = useRef(null);
   const pendingProfileDataRef = useRef(null);
 
   const synchronizeUserProfile = useCallback(async (user, additionalData) => {
     if (!user) return;
     
+    setIsSyncingProfile(true); // Set syncing to true
     setProcessUserError(null);
     
     try {
@@ -81,11 +82,12 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       
-      // Handle other synchronization errors
       const errorMessage = error.response?.data?.message || 
                           error.response?.data?.error || 
                           'An unexpected error occurred while synchronizing your profile.';
       setProcessUserError(`Error synchronizing profile: ${errorMessage}`);
+    } finally {
+      setIsSyncingProfile(false); // Set syncing to false when done
     }
   }, []);
 
@@ -104,13 +106,9 @@ export const AuthProvider = ({ children }) => {
         storeTokenGlobally(token);
 
         if (justSignedUpUidRef.current === user.uid) {
-          // User processing was initiated by a direct call (e.g., Google Sign-In or email/password signup).
-          // The synchronizeUserProfile call is handled by those functions.
-          // We can clear the ref now as its purpose for this auth change is served.
-          // justSignedUpUidRef.current = null; // Or clear it after synchronizeUserProfile in the direct call
+          // User processing was initiated by a direct call.
+          // synchronizeUserProfile is handled by those functions.
         } else {
-          // This is for returning users or situations where no specific pending data matches
-          // (e.g. user was already logged in and refreshed the page)
           await synchronizeUserProfile(user, { email: user.email });
         }
         setLoading(false);
@@ -120,56 +118,43 @@ export const AuthProvider = ({ children }) => {
         storeTokenGlobally(null);
         setPendingProfileData(null);
         pendingProfileDataRef.current = null;
-        justSignedUpUidRef.current = null; // Clear ref on sign out
+        justSignedUpUidRef.current = null;
         setLoading(false);
       }
     });
     
     return () => unsubscribe();
-  }, [synchronizeUserProfile]);  /**
-   * Sign in with email and password
-   */
+  }, [synchronizeUserProfile]);
+
   const login = async (email, password) => {
-    // Clear any previous signup tracking since this is a login
     justSignedUpUidRef.current = null;
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  /**
-   * Sign out user from both Firebase and backend
-   */
   const logout = async () => {
-    // Attempt backend logout (not critical if it fails)
     try {
       await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT);
     } catch (error) {
       console.error('Backend logout failed:', error.response?.data || error.message);
     }
     
-    // Firebase logout (main logout mechanism)
     try {
       await signOut(auth);
     } catch (error) {
       console.error('Firebase signOut failed:', error);
-      throw error; // Re-throw since this is critical
+      throw error;
     }
   };
 
-  /**
-   * Create new user account with email/password and additional profile data
-   */
   const signup = async (email, password, additionalData) => {
     justSignedUpUidRef.current = null; 
     const profileData = { email, ...additionalData }; 
     setPendingProfileData(profileData);
     pendingProfileDataRef.current = profileData;
     
-    // After user is created by Firebase, onAuthStateChanged will trigger.
-    // We'll set justSignedUpUidRef there before calling synchronizeUserProfile for new email/password signups.
     const firebaseUserCredential = await createUserWithEmailAndPassword(auth, email, password);
     if (firebaseUserCredential.user) {
       justSignedUpUidRef.current = firebaseUserCredential.user.uid;
-      // Use the pendingProfileData that was set
       await synchronizeUserProfile(firebaseUserCredential.user, pendingProfileDataRef.current);
       setPendingProfileData(null); 
       pendingProfileDataRef.current = null;
@@ -177,17 +162,10 @@ export const AuthProvider = ({ children }) => {
     return firebaseUserCredential;
   };
 
-  /**
-   * Send password reset email
-   */
   const sendPasswordReset = async (email) => {
     return sendPasswordResetEmail(auth, email);
   };
 
-  /**
-   * Sign in with Google OAuth
-   * Handles both new users and returning users differently
-   */
   const signInWithGoogle = async () => {
     justSignedUpUidRef.current = null; 
 
@@ -217,7 +195,6 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Google sign-in error:", error);
       
-      // Provide user-friendly error messages
       const errorMessages = {
         'auth/popup-closed-by-user': "Google sign-in was cancelled.",
         'auth/popup-blocked': "Google sign-in popup was blocked. Please allow popups and try again.",
@@ -232,13 +209,13 @@ export const AuthProvider = ({ children }) => {
       throw error;
     }
   };
-  // Context value provided to all components
   const value = {
     // Authentication state
     currentUser,
     authToken,
     isAuthenticated: !!currentUser,
     loading,
+    isSyncingProfile, // Expose new state
     
     // Authentication methods
     login,
@@ -246,8 +223,6 @@ export const AuthProvider = ({ children }) => {
     signup,
     sendPasswordReset,
     signInWithGoogle,
-    
-    // Error state
     processUserError,
   };
 

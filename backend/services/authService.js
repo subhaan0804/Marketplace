@@ -1,13 +1,5 @@
 const admin = require('../config/firebaseAdmin');
 
-async function verifyGoogleTokenAndPrepareUserData(idToken) {
-  const decodedToken = await admin.auth().verifyIdToken(idToken);
-  const uid = decodedToken.uid;
-  const email = decodedToken.email;  const picture = decodedToken.picture || "";
-
-  return { uid, email, picture };
-}
-
 async function findOrCreateUserProfile(userData) {
   const { uid, email, picture, phoneNumber, username } = userData;
   
@@ -22,7 +14,7 @@ async function findOrCreateUserProfile(userData) {
         const newProfileData = {
           uid,
           email: email || null,
-          username: username || null, // This is the critical part for new users
+          username: username || null,
           photoURL: picture || null,
           phoneNumber: phoneNumber || null,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -67,6 +59,5 @@ async function findOrCreateUserProfile(userData) {
 
 
 module.exports = {
-  verifyGoogleTokenAndPrepareUserData,
   findOrCreateUserProfile,
 };

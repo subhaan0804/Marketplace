@@ -1,8 +1,7 @@
 import axios from 'axios';
 import API_BASE_URL from './api';
-import { getAuthToken } from './tokenManager'; // Import the getter for the auth token
+import { auth } from './firebaseClient';
 
-// Create axios instance
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -10,13 +9,16 @@ const axiosInstance = axios.create({
   },
 });
 
-// Request interceptor for API calls
 axiosInstance.interceptors.request.use(
-  (config) => {
-    // const token = localStorage.getItem('authToken'); // Old way: from localStorage
-    const token = getAuthToken(); // New way: from tokenManager
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
+  async (config) => {
+    if (auth.currentUser) {
+      try {
+        const token = await auth.currentUser.getIdToken(true);
+        config.headers['Authorization'] = `Bearer ${token}`;
+      } catch (error) {
+        console.error("Error refreshing token for request:", error);
+        return Promise.reject(error);
+      }
     }
     return config;
   },
@@ -25,15 +27,12 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response interceptor for API calls
 axiosInstance.interceptors.response.use(
   (response) => {
     return response;
   },
   async (error) => {
     const originalRequest = error.config;
-    
-    // Handle errors here (like token expiration, etc.)
     
     return Promise.reject(error);
   }
