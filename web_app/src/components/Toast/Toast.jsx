@@ -5,6 +5,7 @@ import './Toast.css';
 const Toast = ({ toast, onClose }) => {
   const { id, message, type } = toast;
   const [isExiting, setIsExiting] = useState(false);
+  const [progressWidth, setProgressWidth] = useState(100);
 
   // Handle animation for removing toast
   const handleClose = () => {
@@ -44,7 +45,6 @@ const Toast = ({ toast, onClose }) => {
         );
     }
   };
-
   // Handle keyboard accessibility - escape to close
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -58,8 +58,8 @@ const Toast = ({ toast, onClose }) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-  const [progressWidth, setProgressWidth] = useState(100);
 
+  // Progress bar animation effect
   useEffect(() => {
     // Start the progress bar animation
     const startTime = Date.now();
