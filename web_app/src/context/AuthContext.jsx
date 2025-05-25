@@ -179,11 +179,10 @@ export const AuthProvider = ({ children }) => {
       const { user } = result;
       
       const googleDisplayName = user.displayName || '';
-      const extractedUsername = googleDisplayName.split(' ')[0] || user.email.split('@')[0] || 'User';
       const googlePhotoURL = user.photoURL || null;
       
       const profileDataForBackend = {
-        username: extractedUsername,
+        username: googleDisplayName,
         photoURL: googlePhotoURL
       };
       

@@ -44,7 +44,7 @@ function App() {
                   }} 
                   className="logout-button"
                 >
-                  Log Out
+                  Sign Out
                 </button>
               </>
             ) : (

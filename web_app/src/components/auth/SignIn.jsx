@@ -8,10 +8,10 @@ const SignIn = (props) => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-  });
-  const [showPassword, setShowPassword] = useState(false);
+  });  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isGooglePopupOpen, setIsGooglePopupOpen] = useState(false);
   const { login, sendPasswordReset, signInWithGoogle } = useAuth();
   const toast = useToast();
   useEffect(() => {
@@ -112,6 +112,8 @@ const SignIn = (props) => {
     }
   };  const handleGoogleSignIn = async () => {
     setIsLoading(true);
+    setIsGooglePopupOpen(true);
+    
     try {
       await signInWithGoogle();
       toast.success('Google sign-in successful!');
@@ -137,6 +139,7 @@ const SignIn = (props) => {
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
+      setIsGooglePopupOpen(false);
     }
   };
   return (
@@ -223,9 +226,8 @@ const SignIn = (props) => {
           <span className="divider-line"></span>
         </div>
         <div className="social-text-container">
-          <p className="social-common-text">Continue with</p>
-          <div className="social-icons-row">
-            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading}>
+          <p className="social-common-text">Continue with</p>          <div className="social-icons-row">
+            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading || isGooglePopupOpen}>
               <img src="/google-icon.svg" alt="Google" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}

@@ -178,13 +178,13 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
                   <li><a href="/profile">My Profile</a></li>
                   <li><a href="/my-listings">My Listings</a></li>
                   <li><a href="/settings">Settings</a></li>
-                  <li><button onClick={handleLogout}>Logout</button></li>
+                  <li><button onClick={handleLogout}>Sign Out</button></li>
                 </ul>
               </div>
             )}
           </div>
         ) : (
-          <a href="/auth">Login</a>
+          <a href="/auth">Sign In</a>
         )}
       </div>
     </nav>
