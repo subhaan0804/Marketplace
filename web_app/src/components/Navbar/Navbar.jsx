@@ -2,25 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
-// Placeholder icons styled to match your design
-const CartIcon = () => (
-  <span style={{ fontSize: '1.2rem', color: '#EAE2B7', marginRight: '4px' }}>🛒</span>
-); // Replace with actual cart icon
-const UserIcon = () => (
-  <span style={{ fontSize: '1.1rem', color: '#003049' }}>👤</span>
-); // Replace with actual user icon
-const MenuIcon = () => (
-  <span style={{ fontSize: '1.5rem', color: '#EAE2B7' }}>☰</span>
-); // Replace with actual menu icon
-const CloseIcon = () => (
-  <span style={{ fontSize: '1.5rem', color: '#EAE2B7' }}>✕</span>
-); // Close icon
-const RupeeIcon = () => (
-  <span style={{ fontSize: '1.2rem', color: '#EAE2B7', marginRight: '4px' }}>₹</span>
-); // Rupee icon
-const SearchIcon = () => (
-  <span style={{ fontSize: '1.2rem', color: '#EAE2B7' }}>🔍</span>
-); // Search icon
+// React Icons - Consistent marketplace icons
+import { 
+  ShoppingCart, 
+  User, 
+  Menu, 
+  X, 
+  IndianRupee,
+  Package,
+  Settings,
+  LogOut
+} from 'lucide-react';
 
 const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAuth();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -29,13 +21,11 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
   const mobileMenuRef = useRef(null);
   const searchRef = useRef(null);
   const isAuthenticated = !!currentUser;
-  const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 640);
   
   // Handle window resize for mobile responsiveness
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth <= 640;
-      setIsMobileView(mobile);
       
       // Close mobile menu when resizing to desktop
       if (!mobile && mobileMenuOpen) {
@@ -109,19 +99,24 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
     <nav className="navbar">
       {/* Logo */}      <div className="navbar-logo">
         <a href="/">
-          <img src="/logo-icon.svg" alt="Marketplace Logo" />
+          <img src="/logo-icon.svg" alt="findit-Logo" />
         </a>
+      </div>      {/* Search Bar and Mobile Menu Toggle Group */}
+      <div className="navbar-search-mobile-group">
+        <div ref={searchRef} className="navbar-search">
+          <div className="navbar-search-container">
+            <div className="navbar-search-icon">
+              <img src="/search-icon.svg" alt="Search" />
+            </div>
+            <input type="text" placeholder="" />
+          </div>
+        </div>
+        
+        {/* Mobile Menu Toggle Button */}
+        <button className="mobile-menu-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <Menu size={20} color="#EAE2B7" />
+        </button>
       </div>
-
-      {/* Search Bar - always visible */}
-      <div ref={searchRef} className="navbar-search">
-        <input type="text" placeholder="Search for products..." />
-      </div>
-      
-      {/* Mobile Menu Toggle Button */}
-      <button className="mobile-menu-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-        <MenuIcon />
-      </button>
       
       {/* Overlay for mobile menu */}
       {mobileMenuOpen && (
@@ -135,24 +130,23 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close menu"
         >
-          <CloseIcon />
+          <X size={18} color="#EAE2B7" />
         </button>
         <div className="mobile-menu-header">Menu</div>
-        
-        <a href="/sell" className="navbar-sell-link">
-          <RupeeIcon />
+          <a href="/sell" className="navbar-sell-link">
+          <IndianRupee size={18} color="#EAE2B7" />
           <span>Sell</span>
         </a>
         
         <a href="/cart" className="navbar-cart-icon">
-          <CartIcon />
+          <ShoppingCart size={18} color="#EAE2B7" />
           <span>Cart</span>
-        </a>
-
-        {isAuthenticated ? (
-          <div className="navbar-profile" ref={dropdownRef}>            <button 
+        </a>        {isAuthenticated ? (
+          <div className="navbar-profile" ref={dropdownRef}>
+            {/* Desktop Profile - Icon Only */}
+            <button 
               onClick={() => setShowProfileDropdown(!showProfileDropdown)} 
-              className="navbar-profile-icon"
+              className={`navbar-profile-icon ${currentUser?.photoURL ? 'has-photo' : 'no-photo'} desktop-profile`}
               title={currentUser?.username || currentUser?.email?.split('@')[0] || "Profile"}
             >
               {currentUser?.photoURL ? (
@@ -168,23 +162,67 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
                   }} 
                 />
               ) : (
-                <UserIcon />
+                <User size={24} color="#003049" />
               )}
             </button>
-            {showProfileDropdown && (
+
+            {/* Mobile Profile - Icon + Username */}
+            <button 
+              onClick={() => setShowProfileDropdown(!showProfileDropdown)} 
+              className="navbar-profile-button mobile-profile"
+              title={currentUser?.username || currentUser?.email?.split('@')[0] || "Profile"}
+            >
+              <div className={`navbar-profile-icon ${currentUser?.photoURL ? 'has-photo' : 'no-photo'}`}>
+                {currentUser?.photoURL ? (
+                  <img 
+                    src={currentUser.photoURL} 
+                    alt="Profile" 
+                    onError={(e) => {
+                      e.target.onerror = null; 
+                      e.target.style.display = 'none';
+                      e.target.parentNode.appendChild(
+                        document.createTextNode(getProfileDisplayName().charAt(0).toUpperCase())
+                      );
+                    }} 
+                  />
+                ) : (
+                  <User size={24} color="#003049" />
+                )}
+              </div>
+              <span className="navbar-profile-name">{getProfileDisplayName()}</span>
+            </button>            {showProfileDropdown && (
               <div className="profile-dropdown">
                 <ul>
-                  <li>Hi, {getProfileDisplayName()}</li>
-                  <li><a href="/profile">My Profile</a></li>
-                  <li><a href="/my-listings">My Listings</a></li>
-                  <li><a href="/settings">Settings</a></li>
-                  <li><button onClick={handleLogout}>Sign Out</button></li>
+                  <li>
+                    <a href="/profile">
+                      <User size={16} color="#EAE2B7" style={{ marginRight: '8px' }} />
+                      <span className="desktop-profile-text">{getProfileDisplayName()}</span>
+                      <span className="mobile-profile-text">My Profile</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/my-listings">
+                      <Package size={16} color="#EAE2B7" style={{ marginRight: '8px' }} />
+                      My Listings
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/settings">
+                      <Settings size={16} color="#EAE2B7" style={{ marginRight: '8px' }} />
+                      Settings
+                    </a>
+                  </li>
+                  <li>
+                    <button onClick={handleLogout}>
+                      <LogOut size={16} color="#EAE2B7" style={{ marginRight: '8px' }} />
+                      Sign Out
+                    </button>
+                  </li>
                 </ul>
               </div>
             )}
-          </div>
-        ) : (
-          <a href="/auth">Sign In</a>
+          </div>) : (
+          <a href="/auth" className="navbar-login-link">Sign In</a>
         )}
       </div>
     </nav>
