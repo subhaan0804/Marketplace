@@ -117,15 +117,8 @@ const SignIn = (props) => {
     try {
       await signInWithGoogle();
       toast.success('Google sign-in successful!');
-      // onAuthSuccess should be called by the onAuthStateChanged listener in AuthContext
-      // if it leads to a successful login and backend processing.
-      // If props.onAuthSuccess is meant to close a modal or redirect, that logic might need adjustment
-      // based on how currentUser state changes in App.jsx or parent components.
       if (props.onAuthSuccess) {
-        // This might be called prematurely if onAuthStateChanged hasn't finished its full flow yet.
-        // Consider relying on currentUser state change in a parent component for redirection/modal close.
-        // For now, we keep it, but it's a point of attention.
-        // props.onAuthSuccess(); 
+
       }    } catch (error) {
       console.error('Google Sign-In error in component:', error);
       console.log('Error code:', error.code);
@@ -242,19 +235,19 @@ const SignIn = (props) => {
           <span className="divider-line"></span>
           <span className="divider-text">OR</span>
           <span className="divider-line"></span>
-        </div>
+        </div>        
         <div className="social-text-container">
-          <p className="social-common-text">Continue with</p>          <div className="social-icons-row">
-            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading || isGooglePopupOpen}>
-              <img src="/google-icon.svg" alt="Google" className="social-icon" />
-            </button>
-            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
-            </button>
-            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
-            </button>
-          </div>
+          <p className="social-common-text">Continue with</p>          
+          <button 
+            type="button" 
+            className="social-icon-button" 
+            onClick={handleGoogleSignIn} 
+            disabled={isLoading || isGooglePopupOpen}
+            style={{ maxWidth: "300px", margin: "0 auto" }}
+          >
+            <img src="/google-icon.svg" alt="Google" className="social-icon" />
+            <span>Continue with Google</span>
+          </button>
         </div>
       </div>
     </div>

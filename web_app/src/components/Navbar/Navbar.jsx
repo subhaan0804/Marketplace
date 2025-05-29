@@ -108,7 +108,7 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
             <div className="navbar-search-icon">
               <img src="/search-icon.svg" alt="Search" />
             </div>
-            <input type="text" placeholder="" />
+            <input type="text" placeholder="Find It..." />
           </div>
         </div>
         
@@ -132,14 +132,9 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
         >
           <X size={18} color="#EAE2B7" />
         </button>
-        <div className="mobile-menu-header">Menu</div>
-          <a href="/sell" className="navbar-sell-link">
-          <IndianRupee size={18} color="#EAE2B7" />
-          <span>Sell</span>
-        </a>
-        
-        <a href="/cart" className="navbar-cart-icon">
-          <ShoppingCart size={18} color="#EAE2B7" />
+        <div className="mobile-menu-header">Menu</div>  
+        <a href="/cart" className="navbar-link-buttons">
+          <ShoppingCart size={20} color="#EAE2B7" />
           <span>Cart</span>
         </a>        {isAuthenticated ? (
           <div className="navbar-profile" ref={dropdownRef}>

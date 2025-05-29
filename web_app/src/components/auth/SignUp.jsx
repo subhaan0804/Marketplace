@@ -322,8 +322,7 @@ const SignUp = (props) => {
             Skip sign up and continue as guest
           </button>
         </form>
-        
-        <div className="auth-switch">
+          <div className="auth-switch">
           Already have an account? <a href="#" onClick={onSwitchToSignIn}>Sign in</a>
         </div>
       </div>
@@ -332,19 +331,18 @@ const SignUp = (props) => {
           <span className="divider-line"></span>
           <span className="divider-text">OR</span>
           <span className="divider-line"></span>
-        </div>
-        <div className="social-text-container">
-          <p className="social-common-text">Continue with</p>          <div className="social-icons-row">
-            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading || isGooglePopupOpen}>
-              <img src="/google-icon.svg" alt="Google" className="social-icon" />
-            </button>
-            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
-            </button>
-            <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
-            </button>
-          </div>
+        </div>        <div className="social-text-container">
+          <p className="social-common-text">Continue with</p>          
+          <button 
+            type="button" 
+            className="social-icon-button" 
+            onClick={handleGoogleSignIn} 
+            disabled={isLoading || isGooglePopupOpen}
+            style={{ maxWidth: "300px", margin: "0 auto" }}
+          >
+            <img src="/google-icon.svg" alt="Google" className="social-icon" />
+            <span>Continue with Google</span>
+          </button>
         </div>
       </div>
     </div>

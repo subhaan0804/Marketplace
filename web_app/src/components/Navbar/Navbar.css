@@ -130,8 +130,7 @@
 }
 
 /* Common button styles - consolidated and optimized */
-.navbar-sell-link,
-.navbar-cart-icon,
+.navbar-link-buttons,
 .navbar-login-link,
 .navbar-profile-icon {
   text-decoration: none;
@@ -149,17 +148,13 @@
   gap: 5px;
 }
 
-.navbar-sell-link:hover,
-.navbar-cart-icon:hover,
+.navbar-link-buttons:hover,
 .navbar-login-link:hover,
 .navbar-profile-icon.no-photo:hover {
   background-color: var(--navbar-hover);
   color: var(--navbar-accent);
 }
 
-/* =========================
-   PROFILE STYLES
-   ========================= */
 .navbar-profile {
   position: relative;
 }
@@ -480,8 +475,7 @@
   }
   
   /* Mobile action buttons - consolidated */
-  .navbar-actions .navbar-sell-link,
-  .navbar-actions .navbar-cart-icon,
+  .navbar-actions .navbar-link-buttons,
   .navbar-actions .navbar-login-link {
     width: 100%;
     margin: 5px 0;
@@ -491,8 +485,7 @@
     border: 1px solid var(--navbar-border);
   }
   
-  .navbar-actions .navbar-sell-link:hover,
-  .navbar-actions .navbar-cart-icon:hover,
+  .navbar-actions .navbar-link-buttons:hover,
   .navbar-actions .navbar-login-link:hover {
     background: var(--navbar-hover);
   }
@@ -537,8 +530,7 @@
     font-weight: 600;
   }
   
-  .navbar-sell-link span,
-  .navbar-cart-icon span {
+  .navbar-link-buttons span {
     display: inline;
     margin-left: 10px;
   }
@@ -624,8 +616,7 @@
     gap: 5px;
   }
   
-  .navbar-sell-link,
-  .navbar-cart-icon,
+  .navbar-link-buttons,
   .navbar-login-link {
     padding: 6px 8px;
     font-size: 0.9rem;
