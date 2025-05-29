@@ -7,7 +7,7 @@ import Navbar from './components/Navbar/Navbar';
 
 function App() {
   const [skipAuth, setSkipAuth] = useState(false);
-  const { currentUser, logout, loading, processUserError, isSyncingProfile } = useAuth();
+  const { currentUser, logout, loading, processUserError, isSyncingProfile, clearProcessUserError } = useAuth();
   const toast = useToast();
 
   const handleSkipAuth = () => {
@@ -22,8 +22,10 @@ function App() {
   useEffect(() => {
     if (processUserError) {
       toast.error(`${processUserError}`);
+      // Clear the error after showing it to prevent infinite loops
+      clearProcessUserError();
     }
-  }, [processUserError, toast]);
+  }, [processUserError, toast, clearProcessUserError]);
 
   return (
       <div className="app">

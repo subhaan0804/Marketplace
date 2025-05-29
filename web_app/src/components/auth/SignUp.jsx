@@ -16,7 +16,7 @@ const SignUp = (props) => {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [isGooglePopupOpen, setIsGooglePopupOpen] = useState(false);
-  const { signup, signInWithGoogle } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
+  const { signup, signInWithGoogle, clearProcessUserError } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
   const toast = useToast();
 
   const handleChange = (e) => {
@@ -153,15 +153,33 @@ const SignUp = (props) => {
     try {
       await signInWithGoogle();
       toast.success('Google sign-in successful!');
-      // Successful authentication will be handled by AuthContext
-    } catch (error) {
+      // Successful authentication will be handled by AuthContext    } catch (error) {
+      console.error('Google Sign-Up error in component:', error);
+      console.log('Error code:', error.code);
+      console.log('Error message:', error.message);
+      
+      // Handle user cancellation silently - check multiple possible cancellation indicators
+      if (error.code === 'auth/popup-closed-by-user' || 
+          error.code === 'auth/cancelled-popup-request' ||
+          error.code === 'auth/user-cancelled' ||
+          error.message?.includes('cancelled') ||
+          error.message?.includes('closed') ||
+          (error.message?.includes('popup') && error.message?.includes('user'))) {
+        // User cancelled - this is not an error, just return silently
+        console.log('User cancelled Google sign-up - handling silently');
+        return;
+      }
+      
+      // For actual errors, show appropriate error messages
       let errorMessage = 'Failed to sign up with Google. Please try again.';
-      if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = 'Google sign-up was cancelled.';
-      } else if (error.code === 'auth/popup-blocked') {
+      if (error.code === 'auth/popup-blocked') {
         errorMessage = "Google sign-in popup was blocked. Please allow popups and try again.";
       } else if (error.code === 'auth/network-request-failed') {
         errorMessage = "Network error during Google sign-in. Please check your connection.";
+      } else if (error.code === 'auth/invalid-credential') {
+        errorMessage = "Invalid Google credentials. Please try again.";
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMessage = "An account already exists with this email using a different sign-in method.";
       }
       toast.error(errorMessage);
     } finally {

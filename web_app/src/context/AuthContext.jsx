@@ -190,24 +190,38 @@ export const AuthProvider = ({ children }) => {
       await synchronizeUserProfile(user, profileDataForBackend);
       
       return result;
-      
     } catch (error) {
       console.error("Google sign-in error:", error);
+      console.log('AuthContext - Error code:', error.code);
+      console.log('AuthContext - Error message:', error.message);
       
-      const errorMessages = {
-        'auth/popup-closed-by-user': "Google sign-in was cancelled.",
-        'auth/popup-blocked': "Google sign-in popup was blocked. Please allow popups and try again.",
-        'auth/cancelled-popup-request': "Google sign-in was cancelled due to another popup request.",
-        'auth/network-request-failed': "Network error during Google sign-in. Please check your connection.",
-        'auth/invalid-credential': "Invalid Google credentials. Please try again."
-      };
+      // Don't set processUserError for user cancellations - check multiple indicators
+      const isCancellation = error.code === 'auth/popup-closed-by-user' || 
+                            error.code === 'auth/cancelled-popup-request' ||
+                            error.code === 'auth/user-cancelled' ||
+                            error.message?.includes('cancelled') ||
+                            error.message?.includes('closed') ||
+                            (error.message?.includes('popup') && error.message?.includes('user'));
       
-      const errorMessage = errorMessages[error.code] || "An unexpected error occurred during Google sign-in.";
-      setProcessUserError(errorMessage);
+      if (!isCancellation) {
+        const errorMessages = {
+          'auth/popup-blocked': "Google sign-in popup was blocked. Please allow popups and try again.",
+          'auth/network-request-failed': "Network error during Google sign-in. Please check your connection.",
+          'auth/invalid-credential': "Invalid Google credentials. Please try again."
+        };
+        
+        const errorMessage = errorMessages[error.code] || "An unexpected error occurred during Google sign-in.";
+        setProcessUserError(errorMessage);
+      } else {
+        console.log('AuthContext - User cancelled Google sign-in, not setting processUserError');
+      }
       
       throw error;
     }
-  };
+  };  const clearProcessUserError = useCallback(() => {
+    setProcessUserError(null);
+  }, []);
+
   const value = {
     // Authentication state
     currentUser,
@@ -223,6 +237,7 @@ export const AuthProvider = ({ children }) => {
     sendPasswordReset,
     signInWithGoogle,
     processUserError,
+    clearProcessUserError,
   };
 
   return (
