@@ -37,17 +37,7 @@ class _SignUpPageState extends State<SignUpPage> {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text.trim();
     final String confirmPassword = _confirmPasswordController.text.trim();
-    // final String phone = _phoneController.text.trim(); // Kept for now, though unused
-
-    // ---- REMOVE DEBUG PRINTS ----
-    // print("Attempting sign-up:");
-    // print("Username (trimmed): '$username'");
-    // print("Email (trimmed): '$email'");
-    // print("Password input (raw): '${_passwordController.text}'");
-    // print("Confirm Password input (raw): '${_confirmPasswordController.text}'");
-    // print("Password (trimmed): '$password' (length: ${password.length})");
-    // print("Confirm Password (trimmed): '$confirmPassword' (length: ${confirmPassword.length})");
-    // ---- END REMOVE DEBUG PRINTS ----
+    final String phone = _phoneController.text.trim();
 
     // Basic validation
     if (username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
@@ -58,12 +48,12 @@ class _SignUpPageState extends State<SignUpPage> {
     }
 
     if (password != confirmPassword) {
-      // print("Validation failed: Passwords do not match."); // Can remove this specific print too
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Passwords do not match.")),
       );
       return;
     }
+    
     if (password.length < 6) {
        ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Password must be at least 6 characters long.")),
@@ -71,30 +61,30 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
-    await authService.signUpWithEmailAndPassword(email, password, displayName: username);
-
-    // Check if sign-up was successful and then pop the page
-    // The Consumer<AuthService> in main.dart will handle navigation to MyHomePage
-    if (mounted && authService.currentUser != null && authService.errorMessage == null && authService.processUserError == null) {
-      // Check if the current route is SignUpPage before popping
-      // This is a safeguard, though typically it will be.
-      if (ModalRoute.of(context)?.settings.name != '/signup' && Navigator.canPop(context)) {
-         // If we are not on signup page but can pop, means we might be on a different page
-         // that was pushed after signup (less likely here but good for robustness)
-         // or we are on the root page after a redirect (also less likely here).
-         // For now, the primary goal is to pop if we are on SignUpPage.
+    try {      await authService.signUpWithEmailAndPassword(email, password, username, phone: phone);
+      if (mounted && authService.currentUser != null && authService.errorMessage == null) {
+        if (Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
       }
-      // Pop the SignUpPage to allow main.dart's Consumer to show MyHomePage
-      // Ensure we are still on a page that can be popped.
-      if (Navigator.canPop(context)) {
-        Navigator.of(context).pop();
-      }
+    } catch (e) {
+      // Error is handled in AuthService
     }
-    // Error display is handled by the widget's build method using Consumer/watch
-    // No explicit navigation to SignInPage on error here, as user stays on SignUpPage to see the error.
   }
 
-  // _showError is not strictly needed if errors are displayed via Consumer
+  Future<void> _signInWithGoogle(BuildContext context) async {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    try {
+      await authService.signInWithGoogle();
+      if (mounted && authService.currentUser != null && authService.errorMessage == null) {
+        if (Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
+      }
+    } catch (e) {
+      // Error is handled in AuthService
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,15 +122,6 @@ class _SignUpPageState extends State<SignUpPage> {
                   textAlign: TextAlign.center,
                 ),
               ),
-            if (authService.processUserError != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text(
-                  authService.processUserError!,
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
-                ),
-              ),
             const SizedBox(height: 14),
             TextField(
               controller: _usernameController,
@@ -155,6 +136,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   borderSide: BorderSide(color: Color(0xFFF77F00)),
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -171,6 +153,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   borderSide: BorderSide(color: Color(0xFFF77F00)),
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -198,6 +181,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   },
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -225,6 +209,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   },
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -233,7 +218,7 @@ class _SignUpPageState extends State<SignUpPage> {
               keyboardType: TextInputType.phone,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(15),
+                LengthLimitingTextInputFormatter(10),
               ],
               decoration: const InputDecoration(
                 labelText: 'Phone Number (Optional)',
@@ -245,26 +230,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   borderSide: BorderSide(color: Color(0xFFF77F00)),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  "Already have an account? ",
-                  style: TextStyle(color: Color(0xFFEAE2B7)),
-                ),
-                GestureDetector(
-                  onTap: authService.isLoading ? null : () => Navigator.pop(context),
-                  child: const Text(
-                    "Sign in",
-                    style: TextStyle(
-                      color: Color(0xFFF77F00),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
@@ -284,98 +250,92 @@ class _SignUpPageState extends State<SignUpPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: authService.isLoading ? null : () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Skip for now clicked')),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: Color(0xFFEAE2B7)),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  "or continue with",
+                  style: TextStyle(color: Color(0xFFEAE2B7)),
                 ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: authService.isLoading ? null : () => _signInWithGoogle(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                minimumSize: const Size(double.infinity, 50),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    'asset/google-icon.svg',
+                    height: 24,
+                    width: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    authService.isLoading ? "Signing in..." : "Sign up with Google",
+                    style: const TextStyle(
+                      color: Colors.black87,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: authService.isLoading
+                  ? null
+                  : () {
+                      final authService =
+                          Provider.of<AuthService>(context, listen: false);
+                      authService.continueAsGuest();
+                      // Navigate back to AuthWrapper which will show MainScreen for guest
+                      Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                    },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: const Text(
                 "Skip for now",
-                style: TextStyle(color: Color(0xFFEAE2B7)),
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Row(
-              children: [
-                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    "OR",
-                    style: TextStyle(color: Color(0xFFEAE2B7)),
-                  ),
+                style: TextStyle(
+                  color: Color(0xFFEAE2B7),
+                  fontSize: 16,
                 ),
-                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
-              ],
+              ),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildSocialButton(
-                  'asset/google-icon.svg',
-                  () async {
-                    if (!authService.isLoading) {
-                      await authService.signInWithGoogle();
-                    }
-                  },
+                const Text(
+                  "Already have an account? ",
+                  style: TextStyle(color: Color(0xFFEAE2B7)),
                 ),
-                const SizedBox(width: 24),
-                _buildSocialButton(
-                  'asset/apple-icon.svg',
-                  authService.isLoading ? null : () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Apple Sign In Clicked')),
-                    );
-                  },
-                ),
-                const SizedBox(width: 24),
-                _buildSocialButton(
-                  'asset/microsoft-icon.svg',
-                  authService.isLoading ? null : () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Microsoft Sign In Clicked')),
-                    );
-                  },
+                TextButton(
+                  onPressed: authService.isLoading ? null : () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: const Text(
+                    "Sign in",
+                    style: TextStyle(
+                      color: Color(0xFFF77F00),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
+            const SizedBox(height: 24),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSocialButton(String iconPath, VoidCallback? onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF77F00),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SvgPicture.asset(
-          iconPath,
-          width: 24,
-          height: 24,
         ),
       ),
     );

@@ -51,31 +51,23 @@ class AuthWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authService = Provider.of<AuthService>(context);
-
-    if (authService.isLoading && authService.currentUser == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF003049),
-        body: Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF77F00)),
-          ),
-        ),
-      );
-    } else if (authService.currentUser != null) {
-      return const MyHomePage();
-    } else {
-      return const SignInPage();
+    final authService = context.watch<AuthService>();
+    
+    // Allow access if user is authenticated or in guest mode
+    if (authService.canAccessApp()) {
+      return const MainScreen();
     }
+
+    return const SignInPage();
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key});
+class MainScreen extends StatelessWidget {
+  const MainScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final authService = Provider.of<AuthService>(context, listen: false);
+    final authService = context.watch<AuthService>();
     
     return Scaffold(
       backgroundColor: const Color(0xFF003049),
@@ -87,12 +79,23 @@ class MyHomePage extends StatelessWidget {
         ),
         elevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Color(0xFFEAE2B7)),
-            onPressed: () async {
-              await authService.signOut();
-            },
-          ),
+          if (authService.isGuest)
+            TextButton(
+              onPressed: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const SignInPage()),
+              ),
+              child: const Text(
+                'Sign In',
+                style: TextStyle(color: Color(0xFFEAE2B7)),
+              ),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.logout, color: Color(0xFFEAE2B7)),
+              onPressed: () async {
+                await authService.signOut();
+              },
+            ),
         ],
       ),
       body: SafeArea(
@@ -120,39 +123,17 @@ class MyHomePage extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                authService.currentUser?.displayName ?? 
-                authService.currentUser?.email ?? 
-                'User',
+                authService.isGuest
+                    ? 'Guest User'
+                    : (authService.currentUser?.displayName ??
+                        authService.currentUser?.email ??
+                        'User'),
                 style: const TextStyle(
                   color: Color(0xFFF77F00),
                   fontSize: 20,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              if (authService.processUserError != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.red),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline, color: Colors.red),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            authService.processUserError!,
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               const Spacer(),
               const Center(
                 child: Text(

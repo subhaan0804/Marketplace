@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart'; // Import Provider
-import 'auth_service.dart'; // Import AuthService
+import 'auth_service.dart';
 import 'SignUp.dart';
 
 class SignInPage extends StatefulWidget {
@@ -14,28 +14,98 @@ class SignInPage extends StatefulWidget {
 class _SignInPageState extends State<SignInPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  bool _isPasswordVisible = false; // State for password visibility
-
-  Future<void> _signIn(BuildContext context) async {
-    final authService = Provider.of<AuthService>(context, listen: false);
-    final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
-
-    if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter both email and password.")),
-      );
-      return;
-    }
-
-    await authService.signInWithEmailAndPassword(email, password);
-  }
+  bool _isPasswordVisible = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signIn(BuildContext context) async {
+    final String email = _emailController.text.trim();
+    final String password = _passwordController.text.trim();
+    final authService = Provider.of<AuthService>(context, listen: false);
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in all fields')),
+      );
+      return;
+    }
+
+    try {
+      await authService.signInWithEmailAndPassword(email, password);
+    } catch (e) {
+      // Error is handled in AuthService
+    }
+  }
+
+  Future<void> _signInWithGoogle(BuildContext context) async {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    try {
+      await authService.signInWithGoogle();
+    } catch (e) {
+      // Error is handled in AuthService
+    }
+  }
+
+  void _showForgotPasswordDialog(BuildContext context) {
+    final authService = Provider.of<AuthService>(context, listen: false);
+    final TextEditingController emailController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(
+          'Reset Password',
+          style: TextStyle(color: Color(0xFFF77F00)),
+        ),
+        backgroundColor: const Color(0xFF003049),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: emailController,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEAE2B7)),
+                ),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFF77F00)),
+                ),
+              ),
+              style: const TextStyle(color: Color(0xFFEAE2B7)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFFF77F00)),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              final email = emailController.text.trim();
+              if (email.isNotEmpty) {
+                await authService.sendPasswordResetEmail(email);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text(
+              'Reset',
+              style: TextStyle(color: Color(0xFFF77F00)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -48,7 +118,8 @@ class _SignInPageState extends State<SignInPage> {
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [            const SizedBox(height: 40),
+          children: [
+            const SizedBox(height: 40),
             // Logo
             Center(
               child: SvgPicture.asset(
@@ -67,48 +138,48 @@ class _SignInPageState extends State<SignInPage> {
                   textAlign: TextAlign.center,
                 ),
               ),
-            if (authService.processUserError != null)
+            if (authService.resetPasswordMessage != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Text(
-                  authService.processUserError!,
-                  style: const TextStyle(color: Colors.red, fontSize: 14),
+                  authService.resetPasswordMessage!,
+                  style: const TextStyle(color: Colors.green, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
               ),
-            const SizedBox(height: 20),
             TextField(
               controller: _emailController,
               style: const TextStyle(color: Color(0xFFEAE2B7)),
               decoration: const InputDecoration(
-                labelText: "Email",
+                labelText: 'Email',
                 labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
-                enabledBorder: OutlineInputBorder(
+                enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFFEAE2B7)),
                 ),
-                focusedBorder: OutlineInputBorder(
+                focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFFF77F00)),
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _passwordController,
-              obscureText: !_isPasswordVisible,
               style: const TextStyle(color: Color(0xFFEAE2B7)),
+              obscureText: !_isPasswordVisible,
               decoration: InputDecoration(
-                labelText: "Password",
+                labelText: 'Password',
                 labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
-                enabledBorder: const OutlineInputBorder(
+                enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFFEAE2B7)),
                 ),
-                focusedBorder: const OutlineInputBorder(
+                focusedBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFFF77F00)),
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
-                    _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                    color: Color(0xFFEAE2B7),
+                    _isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                    color: const Color(0xFFEAE2B7),
                   ),
                   onPressed: () {
                     setState(() {
@@ -117,38 +188,20 @@ class _SignInPageState extends State<SignInPage> {
                   },
                 ),
               ),
+              onChanged: (_) => authService.clearError(),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => _showForgotPasswordDialog(context),
                 child: const Text(
-                  "Forgot Password?",
+                  "forgot password?",
                   style: TextStyle(color: Color(0xFFF77F00)),
                 ),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  "Don't have an account?",
-                  style: TextStyle(color: Color(0xFFEAE2B7)),
-                ),
-                TextButton(
-                  onPressed: authService.isLoading ? null : () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignUpPage()),
-                  ),
-                  child: const Text(
-                    "create account",
-                    style: TextStyle(color: Color(0xFFF77F00)),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 24),
             ElevatedButton(
               onPressed: authService.isLoading ? null : () => _signIn(context),
               style: ElevatedButton.styleFrom(
@@ -168,119 +221,71 @@ class _SignInPageState extends State<SignInPage> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: authService.isLoading ? null : () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Skip for now clicked')),
-                );
-              },
+              onPressed: authService.isLoading ? null : () => _signInWithGoogle(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
+                backgroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: Color(0xFFEAE2B7)),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                minimumSize: const Size(double.infinity, 50),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    'asset/google-icon.svg',
+                    height: 24,
+                    width: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    authService.isLoading ? "Signing in..." : "Sign in with Google",
+                    style: const TextStyle(
+                      color: Colors.black87,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: authService.isLoading
+                  ? null
+                  : () {
+                      final authService =
+                          Provider.of<AuthService>(context, listen: false);
+                      authService.continueAsGuest();
+                      // Navigate back to AuthWrapper which will show MainScreen for guest
+                      Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                    },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: const Text(
                 "Skip for now",
-                style: TextStyle(color: Color(0xFFEAE2B7)),
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Row(
-              children: [
-                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    "OR",
-                    style: TextStyle(color: Color(0xFFEAE2B7)),
-                  ),
+                style: TextStyle(
+                  color: Color(0xFFEAE2B7),
+                  fontSize: 16,
                 ),
-                Expanded(child: Divider(color: Color(0xFFEAE2B7))),
-              ],
+              ),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                InkWell(
-                  onTap: authService.isLoading ? null : () async {
-                    await authService.signInWithGoogle();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF77F00),
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: SvgPicture.asset(
-                      'asset/google-icon.svg',
-                      width: 24,
-                      height: 24,
-                      // You might need to adjust the color of the SVG if needed
-                    ),
-                  ),
+                const Text(
+                  "Don't have an account? ",
+                  style: TextStyle(color: Color(0xFFEAE2B7)),
                 ),
-                const SizedBox(width: 24),
-                InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Apple Sign In Clicked')),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF77F00),
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: SvgPicture.asset(
-                      'asset/apple-icon.svg',
-                      width: 24,
-                      height: 24,
-                    ),
+                TextButton(
+                  onPressed: authService.isLoading ? null : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SignUpPage()),
                   ),
-                ),
-                const SizedBox(width: 24),
-                InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Microsoft Sign In Clicked')),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF77F00),
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: SvgPicture.asset(
-                      'asset/microsoft-icon.svg',
-                      width: 24,
-                      height: 24,
-                    ),
+                  child: const Text(
+                    "create account",
+                    style: TextStyle(color: Color(0xFFF77F00)),
                   ),
                 ),
               ],
@@ -288,126 +293,6 @@ class _SignInPageState extends State<SignInPage> {
           ],
         ),
       ),
-    );
-  }
-  void _showForgotPasswordDialog(BuildContext context) {
-    final TextEditingController emailController = TextEditingController();
-    final authService = Provider.of<AuthService>(context, listen: false);
-
-    authService.clearResetPasswordMessage();
-
-    showDialog(
-      context: context,
-      barrierColor: Colors.black87,
-      builder: (BuildContext dialogContext) {
-        return Dialog(
-          backgroundColor: const Color(0xFF003049),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "Forgot Password",
-                  style: TextStyle(
-                    color: Color(0xFFEAE2B7),
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  "Enter your email address below to receive a password reset link.",
-                  style: TextStyle(
-                    color: Color(0xFFEAE2B7),
-                    fontSize: 16,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  style: const TextStyle(color: Color(0xFFEAE2B7)),
-                  decoration: const InputDecoration(
-                    labelText: "Email",
-                    labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color(0xFFF77F00)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                      ),
-                      child: const Text(
-                        "Cancel",
-                        style: TextStyle(
-                          color: Color(0xFFEAE2B7),
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final email = emailController.text.trim();
-                        if (email.isNotEmpty) {
-                          final String? message = await authService.sendPasswordResetEmail(email);
-                          if (dialogContext.mounted) {
-                            Navigator.of(dialogContext).pop();
-                          }
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(message ?? "Processing..."),
-                                duration: const Duration(seconds: 4),
-                                backgroundColor: const Color(0xFF003049),
-                              ),
-                            );
-                          }
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please enter your email address"),
-                              backgroundColor: Color(0xFF003049),
-                            ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF77F00),
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        "Send Reset Link",
-                        style: TextStyle(
-                          color: Color(0xFFEAE2B7),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
