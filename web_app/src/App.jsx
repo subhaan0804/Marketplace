@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import { AuthContainer } from './components/auth';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
 import Navbar from './components/Navbar/Navbar';
+import CategoryBar from './components/CategoryBar';
 
 function App() {
   const [skipAuth, setSkipAuth] = useState(false);
-  const { currentUser, logout, loading, processUserError, isSyncingProfile, clearProcessUserError } = useAuth();
+  const { currentUser, loading, processUserError, clearProcessUserError } = useAuth();
   const toast = useToast();
 
   const handleSkipAuth = () => {
@@ -15,54 +16,34 @@ function App() {
     toast.info('Browsing as a guest');
   };
 
-  const authenticated = !!currentUser;
-  if (loading) {
-    return <div>Loading...</div>;
-  }  // Show error toast if there's a process user error
+  // Show error toast if there's a process user error
   useEffect(() => {
     if (processUserError) {
       toast.error(`${processUserError}`);
-      // Clear the error after showing it to prevent infinite loops
       clearProcessUserError();
     }
   }, [processUserError, toast, clearProcessUserError]);
 
+  if (loading) {
+    return <div className="loading-container">Loading...</div>;
+  }
+
+  // Check if user is authenticated or skipped auth
+  const authenticated = !!currentUser;
+  const showMainContent = authenticated || skipAuth;
   return (
-      <div className="app">
-        <Navbar />
-        {authenticated || skipAuth ? (
-          <div>
-            <h1>My Marketplace App</h1>
-            {authenticated ? (
-              <>                <p>
-                  Welcome! You are now logged in (User:{" "}
-                  {isSyncingProfile && !currentUser.username ? "Loading user..." : (currentUser.username || currentUser.email)}
-                  ).
-                </p>                <button 
-                  onClick={async () => {
-                    await logout();
-                    if (skipAuth) setSkipAuth(false);
-                    toast.success('Logged out successfully');
-                  }} 
-                  className="logout-button"
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <>
-                <p>Welcome! You're browsing as a guest.</p>
-                <button onClick={() => setSkipAuth(false)} className="login-button">
-                  Sign In
-                </button>
-              </>
-            )}
-          </div>
-        ) : (
-          <AuthContainer 
-            onSkipAuth={handleSkipAuth} 
-          />
-        )}
+    <div className="app">
+      <Navbar />
+      {showMainContent && <CategoryBar />}
+      {showMainContent ? (
+        <div className="main-content">
+          {/* Your main application pages will be added here */}
+        </div>
+      ) : (
+        <AuthContainer 
+          onSkipAuth={handleSkipAuth} 
+        />
+      )}
       </div>
   );
 }

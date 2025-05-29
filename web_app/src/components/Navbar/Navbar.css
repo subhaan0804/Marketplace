@@ -1,8 +1,3 @@
-/* Navbar.css - Fully Optimized */
-
-/* =========================
-   CSS VARIABLES & CONSTANTS
-   ========================= */
 :root {
   --navbar-bg: #003049;
   --navbar-text: #EAE2B7;
@@ -15,8 +10,8 @@
   --transition-transform: transform 0.3s ease;
   --border-radius: 5px;
   --border-radius-lg: 10px;
-  --border-radius-circle: 50%;  --navbar-height-desktop: 80px;
-  --navbar-height-mobile: 60px;
+  --border-radius-circle: 50%;  --navbar-height-desktop: 60px;
+  --navbar-height-mobile: 50px;
   --profile-size-desktop: 50px;
   --profile-size-mobile: 40px;
   --search-icon-size: 24px;
@@ -25,14 +20,11 @@
   --dropdown-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
-/* =========================
-   BASE NAVBAR STYLES
-   ========================= */
 .navbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
+  padding: 8px 20px;
   background-color: var(--navbar-bg);
   border-bottom: 1px solid var(--navbar-accent);
   height: var(--navbar-height-desktop);
@@ -47,7 +39,7 @@
 }
 
 .navbar-logo img {
-  height: 40px;
+  height: 32px;
   width: auto;
 }
 
@@ -96,7 +88,7 @@
 
 .navbar-search input {
   width: 100%;
-  padding: 10px 15px 10px 45px;
+  padding: 8px 15px 8px 45px;
   background-color: var(--navbar-shadow);
   border: 2px solid transparent;
   border-radius: var(--border-radius-lg);
@@ -139,7 +131,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px 12px;
+  padding: 6px 10px;
   border-radius: var(--border-radius);
   font-weight: 600;
   transition: var(--transition);
@@ -161,8 +153,8 @@
 
 /* Desktop Profile - Icon Only */
 .navbar-profile-icon.desktop-profile {
-  height: var(--profile-size-desktop);
-  width: var(--profile-size-desktop);
+  height: 40px;
+  width: 40px;
   border-radius: var(--border-radius-circle);
   overflow: hidden;
   border: 2px solid transparent;
@@ -208,7 +200,7 @@
 /* Profile dropdown - optimized */
 .profile-dropdown {
   position: absolute;
-  top: 70px;
+  top: 50px;
   right: 0;
   background-color: var(--navbar-bg);
   border: 2px solid var(--navbar-accent);
@@ -375,11 +367,10 @@
   .mobile-menu-header {
     display: block;
   }
-  
-  /* Navbar adjustments */
+    /* Navbar adjustments */
   .navbar {
     height: var(--navbar-height-mobile);
-    padding: 0 10px;
+    padding: 0 8px;
   }
   
   .navbar-logo {
@@ -387,9 +378,8 @@
     flex: 0;
     margin-right: 10px;
   }
-  
-  .navbar-logo img {
-    height: 35px;
+    .navbar-logo img {
+    height: 28px;
   }
   
   /* Search and menu group - consolidated */
