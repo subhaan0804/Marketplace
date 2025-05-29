@@ -18,26 +18,6 @@ const logout = async (req, res) => {
     }
 };
 
-const resetPassword = async (req, res) => {
-  const { email } = req.body;
-
-  if (!email) {
-    return res.status(400).json({ error: "Email is required" });
-  }
-  try {
-    await admin.auth().generatePasswordResetLink(email);
-    res.status(200).json({ message: "Password reset email sent successfully. Please check your inbox." });
-  } catch (error) {
-    console.error("Error sending password reset email:", error);
-    let errorMessage = "Failed to send password reset email.";
-    if (error.code === 'auth/user-not-found') {
-      errorMessage = "No user found with this email address.";
-    }
-    res.status(500).json({ error: errorMessage, details: error.message });
-  }
-};
-
-
 const processFirebaseUser = async (req, res) => {
   const { uid, email, picture: tokenPicture } = req.user; 
   const { username, phoneNumber, photoURL: bodyPhotoURL } = req.body; 
@@ -66,7 +46,6 @@ const processFirebaseUser = async (req, res) => {
 
 module.exports = {
   logout,
-  resetPassword,
   processFirebaseUser
 };
 

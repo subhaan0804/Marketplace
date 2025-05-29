@@ -11,12 +11,14 @@ class AuthService with ChangeNotifier {
   final ApiService _apiService = ApiService();
   
   User? _currentUser;
+  Map<String, dynamic>? _userProfile; // Store backend user profile data
   bool _isLoading = false;
   bool _isGuest = false;
   String? _errorMessage;
   String? _resetPasswordMessage;
 
   User? get currentUser => _currentUser;
+  Map<String, dynamic>? get userProfile => _userProfile;  String? get displayName => _userProfile?['username'] ?? _currentUser?.displayName ?? _currentUser?.email;
   bool get isLoading => _isLoading;
   bool get isGuest => _isGuest;
   String? get errorMessage => _errorMessage;
@@ -34,23 +36,32 @@ class AuthService with ChangeNotifier {
   void clearResetPasswordMessage() {
     _resetPasswordMessage = null;
     notifyListeners();
-  }
-
-  Future<void> _onAuthStateChanged(User? user) async {
+  }  bool _isSigningUp = false; // Flag to track if we're in the middle of signup
+    Future<void> _onAuthStateChanged(User? user) async {
     if (user != null) {
       try {
         final idToken = await user.getIdToken();
         if (idToken != null) {
-          await _apiService.processUser(idToken, {
-            'email': user.email,
-            'displayName': user.displayName,
-            'phoneNumber': user.phoneNumber,
-          });
-        }
+          // Don't auto-sync user data if we're in the middle of signup
+          // The signup method will handle the sync with complete data
+          if (!_isSigningUp) {
+            final response = await _apiService.processUser(idToken, {
+              'email': user.email,
+              'displayName': user.displayName,
+              'phoneNumber': user.phoneNumber,
+            });
+            
+            // Store the backend user profile data
+            if (response['user'] != null) {
+              _userProfile = response['user'];
+            }
+          }        }
       } catch (e) {
-        print('Warning: Failed to process user with backend: $e');
+        // Warning: Failed to process user with backend
         // Don't throw here as we want to keep the user logged in even if backend sync fails
       }
+    } else {
+      _userProfile = null; // Clear profile data when user logs out
     }
     _currentUser = user;
     if (user != null) {
@@ -77,21 +88,20 @@ class AuthService with ChangeNotifier {
       notifyListeners();
       
       await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
+        email: email,        password: password,
       );
     } catch (e) {
       _errorMessage = _getReadableErrorMessage(e);
       notifyListeners();
-      throw e;
+      rethrow;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
-  }
-  Future<void> signUpWithEmailAndPassword(String email, String password, String name, {String? phone}) async {
+  }  Future<void> signUpWithEmailAndPassword(String email, String password, String name, {String? phone}) async {
     try {
       _isLoading = true;
+      _isSigningUp = true; // Set signup flag
       _errorMessage = null;
       notifyListeners();
 
@@ -105,19 +115,27 @@ class AuthService with ChangeNotifier {
       // Update user profile in backend with phone number
       if (userCredential.user != null) {
         final idToken = await userCredential.user!.getIdToken();
-        if (idToken != null) {          await _apiService.processUser(idToken, {
+        if (idToken != null) {
+          final userData = {
             'email': email,
             'username': name,
             'phoneNumber': phone,
-          });
-        }
+          };
+          
+          final response = await _apiService.processUser(idToken, userData);
+          
+          // Store the backend user profile data from signup response
+          if (response['user'] != null) {
+            _userProfile = response['user'];
+          }        }
       }
     } catch (e) {
       _errorMessage = _getReadableErrorMessage(e);
       notifyListeners();
-      throw e;
+      rethrow;
     } finally {
       _isLoading = false;
+      _isSigningUp = false; // Clear signup flag
       notifyListeners();
     }
   }
@@ -138,13 +156,11 @@ class AuthService with ChangeNotifier {
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
-      );
-
-      await _firebaseAuth.signInWithCredential(credential);
+      );      await _firebaseAuth.signInWithCredential(credential);
     } catch (e) {
       _errorMessage = _getReadableErrorMessage(e);
       notifyListeners();
-      throw e;
+      rethrow;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -155,11 +171,10 @@ class AuthService with ChangeNotifier {
     try {
       if (_currentUser != null) {
         final idToken = await _currentUser!.getIdToken();
-        if (idToken != null) {
-          try {
+        if (idToken != null) {          try {
             await _apiService.logout(idToken);
           } catch (e) {
-            print('Warning: Failed to logout from backend: $e');
+            // Warning: Failed to logout from backend
             // Continue with local logout even if backend fails
           }
         }
@@ -174,13 +189,13 @@ class AuthService with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<String?> sendPasswordResetEmail(String email) async {
     try {
       _isLoading = true;
       notifyListeners();
       
-      await _apiService.resetPassword(email);
+      // Use Firebase Auth directly instead of backend API
+      await _firebaseAuth.sendPasswordResetEmail(email: email);
       _resetPasswordMessage = 'Password reset email sent. Please check your inbox.';
       notifyListeners();
       return _resetPasswordMessage;

@@ -3,16 +3,16 @@ import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'auth_service.dart';
-import 'SignIn.dart';
-import 'SignUp.dart';
+import 'sign_in.dart';
+import 'sign_up.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp(); 
-    print("Firebase SDK initialized."); 
+    // Firebase SDK initialized successfully
   } catch (e) {
-    print('Error initializing Firebase: $e');
+    // Error initializing Firebase
   }
 
   runApp(
@@ -68,6 +68,9 @@ class MainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authService = context.watch<AuthService>();
+    final size = MediaQuery.of(context).size;
+    final orientation = MediaQuery.of(context).orientation;
+    final isLandscape = orientation == Orientation.landscape;
     
     return Scaffold(
       backgroundColor: const Color(0xFF003049),
@@ -100,53 +103,113 @@ class MainScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              Center(
-                child: SvgPicture.asset(
-                  'asset/logo-icon.svg',
-                  height: 80,
-                  width: 80,
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Welcome back,',
-                style: TextStyle(
-                  color: Color(0xFFEAE2B7),
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                authService.isGuest
-                    ? 'Guest User'
-                    : (authService.currentUser?.displayName ??
-                        authService.currentUser?.email ??
-                        'User'),
-                style: const TextStyle(
-                  color: Color(0xFFF77F00),
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const Spacer(),
-              const Center(
-                child: Text(
-                  'More features coming soon!',
-                  style: TextStyle(
-                    color: Color(0xFFEAE2B7),
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-            ],
+          padding: EdgeInsets.symmetric(
+            horizontal: isLandscape ? size.width * 0.15 : 24.0,
+            vertical: isLandscape ? 16.0 : 24.0,
           ),
+          child: isLandscape
+              ? Row(
+                  children: [
+                    // Left side - Logo and welcome text
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            'asset/logo-icon.svg',
+                            height: 60,
+                            width: 60,
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Welcome Back,',
+                            style: TextStyle(
+                              color: Color(0xFFEAE2B7),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            authService.isGuest
+                                ? 'Guest User'
+                                : (authService.displayName ?? 'User'),
+                            style: const TextStyle(
+                              color: Color(0xFFF77F00),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Right side - Content area
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'More Features Coming Soon!',
+                            style: TextStyle(
+                              color: Color(0xFFEAE2B7),
+                              fontSize: 16,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: size.height * 0.02),
+                    Center(
+                      child: SvgPicture.asset(
+                        'asset/logo-icon.svg',
+                        height: size.width < 600 ? 60 : 80,
+                        width: size.width < 600 ? 60 : 80,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.03),
+                    Text(
+                      'Welcome Back,',
+                      style: TextStyle(
+                        color: const Color(0xFFEAE2B7),
+                        fontSize: size.width < 600 ? 22 : 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      authService.isGuest
+                          ? 'Guest User'
+                          : (authService.displayName ?? 'User'),
+                      style: TextStyle(
+                        color: const Color(0xFFF77F00),
+                        fontSize: size.width < 600 ? 18 : 20,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Center(
+                      child: Text(
+                        'More Features Coming Soon!',
+                        style: TextStyle(
+                          color: Color(0xFFEAE2B7),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.03),
+                  ],
+                ),
         ),
       ),
     );
