@@ -1,58 +1,52 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './App.css';
 import { AuthContainer } from './components/auth';
-import { AuthProvider, useAuth } from './context/AuthContext'; // Import useAuth
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { useToast } from './context/ToastContext';
+import Navbar from './components/Navbar/Navbar';
 
 function App() {
-  // const [authenticated, setAuthenticated] = useState(false); // This will be driven by AuthContext
   const [skipAuth, setSkipAuth] = useState(false);
-  // Get checkUserSessionWithBackend from AuthContext
-  const { currentUser, logout, loading, processUserError } = useAuth(); // Add processUserError
+  const { currentUser, logout, loading, processUserError, isSyncingProfile, clearProcessUserError } = useAuth();
+  const toast = useToast();
 
-  // Function to handle skipping authentication
   const handleSkipAuth = () => {
     setSkipAuth(true);
+    toast.info('Browsing as a guest');
   };
 
-  // Determine authenticated status from currentUser
   const authenticated = !!currentUser;
-
-  // Show loading indicator while AuthContext is initializing
   if (loading) {
-    return <div>Loading...</div>; // Or a more sophisticated loading spinner
-  }
+    return <div>Loading...</div>;
+  }  // Show error toast if there's a process user error
+  useEffect(() => {
+    if (processUserError) {
+      toast.error(`${processUserError}`);
+      // Clear the error after showing it to prevent infinite loops
+      clearProcessUserError();
+    }
+  }, [processUserError, toast, clearProcessUserError]);
 
   return (
       <div className="app">
-        {/* Display the error if it exists */}
-        {processUserError && (
-          <div style={{ 
-            color: 'white', 
-            backgroundColor: '#D32F2F', // A reddish error color
-            padding: '10px 15px',
-            margin: '10px 0',
-            borderRadius: '4px',
-            textAlign: 'center',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-          }}>
-            <strong>Error:</strong> {processUserError}
-          </div>
-        )}
-
+        <Navbar />
         {authenticated || skipAuth ? (
           <div>
             <h1>My Marketplace App</h1>
             {authenticated ? (
-              <>
-                <p>Welcome! You are now logged in (User: {currentUser.displayName || currentUser.email}).</p> {/* Display user email or name */}
-                <button 
+              <>                <p>
+                  Welcome! You are now logged in (User:{" "}
+                  {isSyncingProfile && !currentUser.username ? "Loading user..." : (currentUser.username || currentUser.email)}
+                  ).
+                </p>                <button 
                   onClick={async () => {
-                    await logout(); // Use logout from AuthContext
-                    if (skipAuth) setSkipAuth(false); 
+                    await logout();
+                    if (skipAuth) setSkipAuth(false);
+                    toast.success('Logged out successfully');
                   }} 
                   className="logout-button"
                 >
-                  Log Out
+                  Sign Out
                 </button>
               </>
             ) : (

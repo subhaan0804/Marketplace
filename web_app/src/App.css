@@ -2,6 +2,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
+  padding-top: calc(70px + 2rem); /* Updated padding for the navbar height (70px) plus some extra space */
   text-align: center;
   min-height: 100vh;
   display: flex;
@@ -9,8 +10,19 @@
   justify-content: center;
 }
 
+@media screen and (max-width: 640px) {
+  .app {
+    padding-top: calc(60px + 1rem); /* Adjusted for mobile navbar height (60px) */
+  }
+}
+
 h1 {
+  color: #003049;
   margin-bottom: 1.5rem;
+}
+
+p{
+  color: #003049;
 }
 
 .logout-button, .login-button {

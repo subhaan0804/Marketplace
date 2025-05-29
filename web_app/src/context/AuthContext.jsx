@@ -1,196 +1,243 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'; // Added useRef
+/**
+ * AuthContext - Centralized Authentication Management
+ * 
+ * This context manages the complete authentication flow for the application:
+ * 
+ * ARCHITECTURE:
+ * 1. Firebase Auth handles user authentication (login/signup/logout)
+ * 2. Backend database stores additional user profile data
+ * 3. Profile synchronization ensures both systems stay in sync
+ * 
+ * KEY CONCEPTS:
+ * - pendingProfileData: Temporary storage for signup data until user is created
+ * - synchronizeUserProfile: Syncs Firebase user data with backend database
+ * - justSignedUpUidRef: Prevents duplicate API calls for the same signup
+ * 
+ * FLOW:
+ * 1. User signs up → data stored in pendingProfileData
+ * 2. Firebase creates user → onAuthStateChanged triggers
+ * 3. Profile data sent to backend via /process-user endpoint
+ * 4. User is fully set up in both Firebase and backend
+ */
+
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { 
   onAuthStateChanged, 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail, 
-  signInWithPopup // Import signInWithPopup
+  signInWithPopup
 } from 'firebase/auth';
-import { auth, googleProvider } from '../config/firebaseClient'; // Import googleProvider
+import { auth, googleProvider } from '../config/firebaseClient';
 import { setAuthToken as storeTokenGlobally } from '../config/tokenManager';
 import axiosInstance from '../config/axios';
 import { API_ENDPOINTS } from '../config/api';
 
-// Create the authentication context
 const AuthContext = createContext();
 
-// Custom hook to use the auth context
 export const useAuth = () => {
   return useContext(AuthContext);
 };
 
-// Provider component for the auth context
 export const AuthProvider = ({ children }) => {
+  // Core authentication state
   const [currentUser, setCurrentUser] = useState(null);
   const [authToken, setAuthToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isSyncingProfile, setIsSyncingProfile] = useState(false); // New state for profile sync
+  
+  // Profile synchronization state
   const [pendingProfileData, setPendingProfileData] = useState(null);
-  const [processUserError, setProcessUserError] = useState(null); // New state for errors
-  const justSignedUpUidRef = useRef(null); // Ref to track UID of user being signed up
+  const [processUserError, setProcessUserError] = useState(null);
+  
+  const justSignedUpUidRef = useRef(null);
+  const pendingProfileDataRef = useRef(null);
 
-  const callProcessUserEndpoint = useCallback(async (user, additionalData) => {
+  const synchronizeUserProfile = useCallback(async (user, additionalData) => {
     if (!user) return;
-    setProcessUserError(null); // Clear previous errors
+    
+    setIsSyncingProfile(true); // Set syncing to true
+    setProcessUserError(null);
+    
     try {
-      console.log('Calling /process-user with data:', additionalData);
       const response = await axiosInstance.post(API_ENDPOINTS.AUTH.PROCESS_USER, additionalData || {});
-      console.log('Backend /process-user response:', response.data);
-      // Optionally, update local user state with profile data from your backend
-      // For example, if your backend returns the full user profile:
-      // setCurrentUser(prevUser => ({ ...prevUser, ...response.data.user }));
+      if (response.data && response.data.user) {
+        setCurrentUser(prevUser => ({
+          ...prevUser, 
+          ...response.data.user 
+        }));
+      }
     } catch (error) {
-      console.error('Error calling /process-user:', error.response?.data || error.message);
+      console.error('Error synchronizing user profile:', error.response?.data || error.message);
+      
+      // Handle case where user was deleted from Firebase Auth
       if (error.response?.data?.code === 'AUTH_USER_NOT_FOUND') {
-        console.warn('User not found in Firebase Auth (likely deleted). Forcing client logout.');
+        console.warn('User not found in Firebase Auth. Forcing logout.');
         try {
-          await signOut(auth); 
-          console.log('Forced client signOut due to AUTH_USER_NOT_FOUND.');
+          await signOut(auth);
         } catch (signOutError) {
-          console.error('Error during forced client signOut:', signOutError);
+          console.error('Error during forced signOut:', signOutError);
         }
-      } else {
-        // Set a user-friendly error message for other errors
-        const backendMessage = error.response?.data?.message;
-        const backendError = error.response?.data?.error;
-        if (backendMessage) {
-          setProcessUserError(`Error synchronizing profile: ${backendMessage}`);
-        } else if (backendError) {
-          setProcessUserError(`Error synchronizing profile: ${backendError}`);
-        }
-        else {
-          setProcessUserError('An unexpected error occurred while synchronizing your profile. Please try again.');
-        }
-      } 
+        return;
+      }
+      
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          'An unexpected error occurred while synchronizing your profile.';
+      setProcessUserError(`Error synchronizing profile: ${errorMessage}`);
+    } finally {
+      setIsSyncingProfile(false); // Set syncing to false when done
     }
-  }, []); // Removed logout from dependencies as we are calling signOut(auth) directly
+  }, []);
+
+  useEffect(() => {
+    pendingProfileDataRef.current = pendingProfileData;
+  }, [pendingProfileData]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        setProcessUserError(null); // Clear any previous processing error on new auth state
-        setCurrentUser(user);
+        setProcessUserError(null);
+        setCurrentUser(user); 
+        
         const token = await user.getIdToken();
         setAuthToken(token);
         storeTokenGlobally(token);
 
-        // Determine the state of the user authentication/signup process
-        const isNewSignupBeingProcessed = pendingProfileData && pendingProfileData.email === user.email;
-        // Check if the current user's UID matches the UID stored in justSignedUpUidRef
-        const hasJustSignedUpAndProcessedByThisClient = justSignedUpUidRef.current === user.uid;
-
-        if (isNewSignupBeingProcessed) {
-          // This is the initial processing for a new signup, triggered by pendingProfileData
-          console.log("AuthContext: Processing signup for", user.email, "with pending data. UID:", user.uid);
-          justSignedUpUidRef.current = user.uid; // Mark this UID as having completed signup processing via this client
-          await callProcessUserEndpoint(user, pendingProfileData);
-          setPendingProfileData(null); // Clear pending data AFTER successful call
-        } else if (hasJustSignedUpAndProcessedByThisClient) {
-          // The user's signup was recently processed by this client instance (pendingProfileData is now null).
-          // This handles subsequent onAuthStateChanged events immediately after the initial signup processing.
-          // We don't need to call /process-user again for these events.
-          console.log("AuthContext: Recognized recently signed-up user", user.email, "UID:", user.uid, ". Skipping /process-user call.");
-          // We DO NOT nullify justSignedUpUidRef.current here.
-          // It will be nulled on an explicit login() call or logout(), or if the component unmounts and remounts.
+        if (justSignedUpUidRef.current === user.uid) {
+          // User processing was initiated by a direct call.
+          // synchronizeUserProfile is handled by those functions.
         } else {
-          // This is a standard login, token refresh, or a user who was already logged in
-          // and whose signup wasn't processed in this current session by this client (e.g., user refreshed page, or it's an explicit login).
-          // An explicit login() call would have nulled justSignedUpUidRef.current.
-          console.log("AuthContext: Processing login/refresh for", user.email, "UID:", user.uid);
-          await callProcessUserEndpoint(user, { email: user.email }); // Send basic data (e.g., email for identification)
+          await synchronizeUserProfile(user, { email: user.email });
         }
         setLoading(false);
       } else {
-        // User is null (logged out)
         setCurrentUser(null);
         setAuthToken(null);
         storeTokenGlobally(null);
-        setPendingProfileData(null); // Clear any pending data
-        justSignedUpUidRef.current = null; // Reset ref on logout
+        setPendingProfileData(null);
+        pendingProfileDataRef.current = null;
+        justSignedUpUidRef.current = null;
         setLoading(false);
       }
     });
-
+    
     return () => unsubscribe();
-  }, [callProcessUserEndpoint, pendingProfileData]); // pendingProfileData is a key reactive dependency.
+  }, [synchronizeUserProfile]);
 
   const login = async (email, password) => {
-    justSignedUpUidRef.current = null; // Crucial: Clear any "just signed up" marker before a new login attempt
+    justSignedUpUidRef.current = null;
     return signInWithEmailAndPassword(auth, email, password);
   };
 
   const logout = async () => {
     try {
-      // Attempt to call the backend logout endpoint first.
       await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT);
-      console.log('Backend logout successful or handled.');
     } catch (error) {
-      console.error('Backend logout failed or was not strictly necessary:', error.response?.data || error.message);
+      console.error('Backend logout failed:', error.response?.data || error.message);
     }
     
     try {
-      // Always attempt to sign out from Firebase on the client.
-      await signOut(auth); 
-      console.log('Firebase client signOut successful.');
+      await signOut(auth);
     } catch (error) {
-      console.error('Firebase client signOut failed:', error);
+      console.error('Firebase signOut failed:', error);
+      throw error;
     }
   };
 
-  // Modified signup to accept additionalData
   const signup = async (email, password, additionalData) => {
-    // Store additional data to be sent after Firebase user creation
-    // Note: An explicit login attempt later will clear justSignedUpUidRef.
-    // If a user signs up, then immediately tries to sign up again without logging out,
-    // pendingProfileData will be reset, and the flow should handle it.
-    setPendingProfileData({ email, ...additionalData }); 
-    // justSignedUpUidRef will be set inside onAuthStateChanged when the new user appears and is processed
-    return createUserWithEmailAndPassword(auth, email, password);
+    justSignedUpUidRef.current = null; 
+    const profileData = { email, ...additionalData }; 
+    setPendingProfileData(profileData);
+    pendingProfileDataRef.current = profileData;
+    
+    const firebaseUserCredential = await createUserWithEmailAndPassword(auth, email, password);
+    if (firebaseUserCredential.user) {
+      justSignedUpUidRef.current = firebaseUserCredential.user.uid;
+      await synchronizeUserProfile(firebaseUserCredential.user, pendingProfileDataRef.current);
+      setPendingProfileData(null); 
+      pendingProfileDataRef.current = null;
+    }
+    return firebaseUserCredential;
   };
 
-  // Function to send password reset email
   const sendPasswordReset = async (email) => {
     return sendPasswordResetEmail(auth, email);
   };
 
-  // Function for Google Sign-In
   const signInWithGoogle = async () => {
-    justSignedUpUidRef.current = null; // Clear any "just signed up" marker
-    setPendingProfileData(null); // Clear pending profile data as well
+    justSignedUpUidRef.current = null; 
+
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      // The onAuthStateChanged listener will handle the user object and call /process-user
-      // You can access the Google Access Token if needed from result.credential
-      // const credential = GoogleAuthProvider.credentialFromResult(result);
-      // const token = credential.accessToken;
-      // const user = result.user;
-      console.log("Google sign-in successful, user:", result.user);
+      
+      if (!result?.user) {
+        throw new Error('Google sign-in succeeded but user object is missing');
+      }
+      
+      const { user } = result;
+      
+      const googleDisplayName = user.displayName || '';
+      const googlePhotoURL = user.photoURL || null;
+      
+      const profileDataForBackend = {
+        username: googleDisplayName,
+        photoURL: googlePhotoURL
+      };
+      
+      justSignedUpUidRef.current = user.uid; 
+      await synchronizeUserProfile(user, profileDataForBackend);
+      
       return result;
     } catch (error) {
-      // Handle Errors here.
       console.error("Google sign-in error:", error);
-      // Set an error state or throw the error to be caught by the UI component
-      let errorMessage = "An unexpected error occurred during Google sign-in.";
-      if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = "Google sign-in was cancelled.";
+      console.log('AuthContext - Error code:', error.code);
+      console.log('AuthContext - Error message:', error.message);
+      
+      // Don't set processUserError for user cancellations - check multiple indicators
+      const isCancellation = error.code === 'auth/popup-closed-by-user' || 
+                            error.code === 'auth/cancelled-popup-request' ||
+                            error.code === 'auth/user-cancelled' ||
+                            error.message?.includes('cancelled') ||
+                            error.message?.includes('closed') ||
+                            (error.message?.includes('popup') && error.message?.includes('user'));
+      
+      if (!isCancellation) {
+        const errorMessages = {
+          'auth/popup-blocked': "Google sign-in popup was blocked. Please allow popups and try again.",
+          'auth/network-request-failed': "Network error during Google sign-in. Please check your connection.",
+          'auth/invalid-credential': "Invalid Google credentials. Please try again."
+        };
+        
+        const errorMessage = errorMessages[error.code] || "An unexpected error occurred during Google sign-in.";
+        setProcessUserError(errorMessage);
+      } else {
+        console.log('AuthContext - User cancelled Google sign-in, not setting processUserError');
       }
-      // Update a global error state or throw to be handled by the calling component
-      setProcessUserError(errorMessage); // Or a more specific error state for social login
-      throw error; // Re-throw to allow UI to handle it if needed
+      
+      throw error;
     }
-  };
+  };  const clearProcessUserError = useCallback(() => {
+    setProcessUserError(null);
+  }, []);
 
   const value = {
+    // Authentication state
     currentUser,
     authToken,
     isAuthenticated: !!currentUser,
+    loading,
+    isSyncingProfile, // Expose new state
+    
+    // Authentication methods
     login,
     logout,
     signup,
     sendPasswordReset,
-    signInWithGoogle, // Add signInWithGoogle to context
-    loading,
-    processUserError, // Expose the error state
+    signInWithGoogle,
+    processUserError,
+    clearProcessUserError,
   };
 
   return (

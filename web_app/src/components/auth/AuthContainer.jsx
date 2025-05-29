@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useToast } from '../../context/ToastContext';
 import SignIn from './SignIn';
 import SignUp from './SignUp';
 
@@ -6,26 +7,32 @@ import SignUp from './SignUp';
 const AuthContainer = (props) => {
   // props will include onAuthenticated callback
   const [authState, setAuthState] = useState('signIn'); // signIn, signUp
+  const toast = useToast();
 
   // Switch to sign in form
   const handleSwitchToSignIn = () => {
     setAuthState('signIn');
+    toast.info('Sign in with your account');
   };
 
   // Switch to sign up form
   const handleSwitchToSignUp = () => {
     setAuthState('signUp');
+    toast.info('Create a new account');
   };
-  
-  // Skip authentication and go directly to the home page
+    // Skip authentication and go directly to the home page
   const handleSkipAuth = () => {
     if (props.onSkipAuth) {
       props.onSkipAuth();
+      // Note: Toast is shown in App.jsx when this happens
     } else if (props.onAuthenticated) {
       // Fallback to onAuthenticated if onSkipAuth isn't provided
       props.onAuthenticated(false); // Pass false to indicate unauthenticated state
+      toast.info('Browsing as a guest');
     }
-  };  // Handle successful authentication (from either SignIn or SignUp)
+  };  
+  
+  // Handle successful authentication (from either SignIn or SignUp)
   const handleAuthSuccess = (userData) => {
     // Store the user data (can be expanded to use AuthContext later)
     if (userData && userData.uid) {

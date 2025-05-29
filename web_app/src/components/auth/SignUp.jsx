@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import './Auth.css';
 
 const SignUp = (props) => {
@@ -10,14 +11,13 @@ const SignUp = (props) => {
     password: '',
     confirmPassword: '',
     phoneNumber: '',
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
+  });  const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
-  const { signup, signInWithGoogle } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
+  const [isGooglePopupOpen, setIsGooglePopupOpen] = useState(false);
+  const { signup, signInWithGoogle, clearProcessUserError } = useAuth(); // Ensure signInWithGoogle is imported from useAuth
+  const toast = useToast();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -90,83 +90,111 @@ const SignUp = (props) => {
 
     return newErrors;
   };  
-  
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateForm();
     
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true);
-      setApiError(null);
       
       try {
         // Prepare additional data for the backend profile
         const additionalData = {
           username: formData.username,
-          phoneno: formData.phoneNumber // Ensure backend expects 'phoneno' or adjust here
-        };
-
-        // Call the signup function from AuthContext, passing email, password, and additionalData
+          phoneNumber: formData.phoneNumber
+        };        // Call the signup function from AuthContext, passing email, password, and additionalData
         const userCredential = await signup(formData.email, formData.password, additionalData);
         
-        // AuthContext's onAuthStateChanged will now handle calling the /process-user backend endpoint.
-        // The UI can proceed to switch to sign-in as before.
-        console.log('Firebase user creation initiated for:', formData.email);
+        // Utilize userCredential for immediate feedback and validation
+        if (userCredential?.user) {
+          const { user } = userCredential;
+          
+          // Check if email needs verification
+          if (!user.emailVerified) {
+            // Note: Email verification can be implemented here if needed
+          }
 
-        // After successful Firebase registration initiation, switch to sign in
-        onSwitchToSignIn();
-
+          // Add a small delay to ensure the process completes before navigation
+          setTimeout(() => {
+            onSwitchToSignIn();
+          }, 1000);        } else {
+          throw new Error('User creation succeeded but user object is missing');
+        }
+        
+        // Show success toast notification
+        toast.success('Account created successfully! Please sign in.');
       } catch (error) {
-        console.error('Signup error:', error);
-        // Map Firebase error codes to user-friendly messages
+        // Enhanced error handling using userCredential context
         let errorMessage = 'An unexpected error occurred. Please try again.';
+        
         if (error.code === 'auth/email-already-in-use') {
           errorMessage = 'This email address is already in use.';
         } else if (error.code === 'auth/weak-password') {
           errorMessage = 'The password is too weak. Please choose a stronger password.';
         } else if (error.code === 'auth/invalid-email') {
           errorMessage = 'The email address is not valid.';
+        } else if (error.code === 'auth/operation-not-allowed') {
+          errorMessage = 'Email/password accounts are not enabled. Please contact support.';
+        } else if (error.code === 'auth/network-request-failed') {
+          errorMessage = 'Network error. Please check your connection and try again.';
         }
-        setApiError(errorMessage);
+        
+        // Show error toast notification
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
+    }  };  const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    setApiError(null);
+    setIsGooglePopupOpen(true);
+    
     try {
       await signInWithGoogle();
-      // Successful authentication via Google will trigger onAuthStateChanged in AuthContext,
-      // which then calls /process-user. The user will be effectively logged in.
-      // No need to call onSwitchToSignIn() or props.onAuthSuccess() here,
-      // as the global auth state change should handle UI updates (e.g., redirecting to app).
-    } catch (error) {
-      console.error('Google Sign-Up error in SignUp component:', error);
-      let errorMessage = 'Failed to sign up with Google. Please try again.';
-      if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = 'Google sign-up was cancelled.';
-      } else if (error.message && error.message.includes("Google sign-in")) {
-        // This checks if AuthContext already set a more specific error message for Google sign-in
-        errorMessage = error.message; 
+      toast.success('Google sign-in successful!');
+      // Successful authentication will be handled by AuthContext    } catch (error) {
+      console.error('Google Sign-Up error in component:', error);
+      console.log('Error code:', error.code);
+      console.log('Error message:', error.message);
+      
+      // Handle user cancellation silently - check multiple possible cancellation indicators
+      if (error.code === 'auth/popup-closed-by-user' || 
+          error.code === 'auth/cancelled-popup-request' ||
+          error.code === 'auth/user-cancelled' ||
+          error.message?.includes('cancelled') ||
+          error.message?.includes('closed') ||
+          (error.message?.includes('popup') && error.message?.includes('user'))) {
+        // User cancelled - this is not an error, just return silently
+        console.log('User cancelled Google sign-up - handling silently');
+        return;
       }
-      setApiError(errorMessage);
+      
+      // For actual errors, show appropriate error messages
+      let errorMessage = 'Failed to sign up with Google. Please try again.';
+      if (error.code === 'auth/popup-blocked') {
+        errorMessage = "Google sign-in popup was blocked. Please allow popups and try again.";
+      } else if (error.code === 'auth/network-request-failed') {
+        errorMessage = "Network error during Google sign-in. Please check your connection.";
+      } else if (error.code === 'auth/invalid-credential') {
+        errorMessage = "Invalid Google credentials. Please try again.";
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMessage = "An account already exists with this email using a different sign-in method.";
+      }
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
+      setIsGooglePopupOpen(false);
     }
   };
 
-  return (
-    <div className="auth-container">
+  return (    <div className="auth-container">
       <div className="auth-form-container">
-        <h1>
-          <span className="auth-highlight">Sign</span> Up
-        </h1>
-        <form onSubmit={handleSubmit}>          <div className="form-group">
+        <div className="auth-header">
+          <img src="/logo-icon.svg" alt="logo-icon" />
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
             <input
               type="text"
               id="username"
@@ -178,7 +206,9 @@ const SignUp = (props) => {
             />
             <label htmlFor="username">Username</label>
             {errors.username && <span className="error-message">{errors.username}</span>}
-          </div>          <div className="form-group">
+          </div>
+
+          <div className="form-group">
             <input
               type="email"
               id="email"
@@ -190,7 +220,9 @@ const SignUp = (props) => {
             />
             <label htmlFor="email">Email</label>
             {errors.email && <span className="error-message">{errors.email}</span>}
-          </div>          <div className="form-group">
+          </div>
+
+          <div className="form-group">
             <input
               type={showPassword ? "text" : "password"}
               id="password"
@@ -198,9 +230,9 @@ const SignUp = (props) => {
               placeholder=" "
               value={formData.password}
               onChange={handleChange}
-              className={errors.password ? 'input-error' : ''}
-            />
-            <label htmlFor="password">Password</label>            <button 
+              className={errors.password ? 'input-error' : ''}            />
+            <label htmlFor="password">Password</label>
+            <button 
               type="button"
               className="password-toggle-btn"
               onClick={() => setShowPassword(prev => !prev)}
@@ -271,19 +303,14 @@ const SignUp = (props) => {
               inputMode="numeric"
               className={errors.phoneNumber ? 'input-error' : ''}
             />            <label htmlFor="phoneNumber">Phone Number</label>
-            <span className="phone-hint">(10 digits max)</span>
-            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}</div>          {apiError && (
-            <div className="api-error-message">
-              {apiError}
-            </div>
-          )}
+            <span className="phone-hint">(10 digits max)</span>            {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}</div>
           
           <button 
             type="submit" 
             className="auth-button" 
             disabled={isLoading}
           >
-            {isLoading ? 'Signing up...' : 'Continue'}
+            {isLoading ? 'Signing up...' : 'Sign Up'}
           </button>
           
           <button 
@@ -307,16 +334,15 @@ const SignUp = (props) => {
           <span className="divider-line"></span>
         </div>
         <div className="social-text-container">
-          <p className="social-common-text">Continue with</p>
-          <div className="social-icons-row">
-            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading}>
+          <p className="social-common-text">Continue with</p>          <div className="social-icons-row">
+            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading || isGooglePopupOpen}>
               <img src="/google-icon.svg" alt="Google" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
+              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>
         </div>

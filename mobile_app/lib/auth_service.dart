@@ -10,7 +10,7 @@ const String _apiBaseUrl = kReleaseMode
     ? 'YOUR_PRODUCTION_API_URL_HERE' // Replace with your actual production URL
     // For physical device testing, replace with your computer's local network IP address:
     // e.g., 'http://192.168.1.100:3000/api' 
-    : 'http://192.168.0.103:3000/api'; // <-- IMPORTANT: CONFIGURE THIS
+    : 'http://192.168.0.123:3000/api'; // <-- IMPORTANT: CONFIGURE THIS
     // : 'http://10.0.2.2:3000/iapi'; // Use this for Android emulator
 
 class AuthService with ChangeNotifier {

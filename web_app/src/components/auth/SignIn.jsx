@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import './Auth.css';
 
 const SignIn = (props) => {
@@ -7,25 +8,22 @@ const SignIn = (props) => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
+  });  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState(null);
-  const [showResetModal, setShowResetModal] = useState(false);
-  const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const { login, sendPasswordReset, signInWithGoogle } = useAuth(); 
-
+  const [isGooglePopupOpen, setIsGooglePopupOpen] = useState(false);
+  const { login, sendPasswordReset, signInWithGoogle, clearProcessUserError } = useAuth();
+  const toast = useToast();
   useEffect(() => {
     // Check if we're coming from a successful registration
     const params = new URLSearchParams(window.location.search);
     if (params.get('registered') === 'true') {
-      setRegistrationSuccess(true);
+      // Show success toast for registration
+      toast.success('Account created successfully! Please sign in.', 5000);
       // Clear the URL parameter
       window.history.replaceState({}, '', window.location.pathname);
     }
-  }, []);
+  }, [toast]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -60,17 +58,16 @@ const SignIn = (props) => {
 
     return newErrors;
   };  
-  
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validateForm();
     
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true);
-      setApiError(null);
       
       try {
         await login(formData.email, formData.password);
+        toast.success('Login successful! Welcome back.');
         
         if (props.onAuthSuccess) {
           props.onAuthSuccess(); 
@@ -83,30 +80,27 @@ const SignIn = (props) => {
         } else if (error.code === 'auth/too-many-requests') {
           errorMessage = 'Too many login attempts. Please try again later.';
         }
-        setApiError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
     } else {
       setErrors(newErrors);
     }
-  };
-
-  const handleResetPassword = async (e) => {
+  };  const handleResetPassword = async (e) => {
     e.preventDefault();
     if (formData.email) {
       setIsLoading(true);
-      setApiError(null); // Clear previous API errors
       try {
         await sendPasswordReset(formData.email);
-        setShowResetModal(true);
+        toast.info(`Password reset email sent to ${formData.email}`, 5000);
       } catch (error) {
         console.error('Password reset error:', error);
         let errorMessage = 'Failed to send password reset email.';
         if (error.code === 'auth/user-not-found') {
           errorMessage = 'No user found with this email address.';
         }
-        setApiError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsLoading(false);
       }
@@ -116,13 +110,13 @@ const SignIn = (props) => {
         email: 'Please enter your email to reset password'
       });
     }
-  };
-
-  const handleGoogleSignIn = async () => {
+  };  const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    setApiError(null);
+    setIsGooglePopupOpen(true);
+    
     try {
       await signInWithGoogle();
+      toast.success('Google sign-in successful!');
       // onAuthSuccess should be called by the onAuthStateChanged listener in AuthContext
       // if it leads to a successful login and backend processing.
       // If props.onAuthSuccess is meant to close a modal or redirect, that logic might need adjustment
@@ -132,50 +126,44 @@ const SignIn = (props) => {
         // Consider relying on currentUser state change in a parent component for redirection/modal close.
         // For now, we keep it, but it's a point of attention.
         // props.onAuthSuccess(); 
-      }
-    } catch (error) {
+      }    } catch (error) {
       console.error('Google Sign-In error in component:', error);
-      let errorMessage = 'Failed to sign in with Google. Please try again.';
-      if (error.code === 'auth/popup-closed-by-user') {
-        errorMessage = 'Google sign-in was cancelled.';
-      } else if (error.message) {
-        // Use the message from processUserError if set by AuthContext for Google sign-in errors
-        errorMessage = error.message.includes("Google sign-in") ? error.message : errorMessage;
+      console.log('Error code:', error.code);
+      console.log('Error message:', error.message);
+      
+      // Handle user cancellation silently - check multiple possible cancellation indicators
+      if (error.code === 'auth/popup-closed-by-user' || 
+          error.code === 'auth/cancelled-popup-request' ||
+          error.code === 'auth/user-cancelled' ||
+          error.message?.includes('cancelled') ||
+          error.message?.includes('closed') ||
+          (error.message?.includes('popup') && error.message?.includes('user'))) {
+        // User cancelled - this is not an error, just return silently
+        console.log('User cancelled Google sign-in - handling silently');
+        return;
       }
-      setApiError(errorMessage);
+      
+      // For actual errors, show appropriate error messages
+      let errorMessage = 'Failed to sign in with Google. Please try again.';
+      if (error.code === 'auth/popup-blocked') {
+        errorMessage = "Google sign-in popup was blocked. Please allow popups and try again.";
+      } else if (error.code === 'auth/network-request-failed') {
+        errorMessage = "Network error during Google sign-in. Please check your connection.";
+      } else if (error.code === 'auth/invalid-credential') {
+        errorMessage = "Invalid Google credentials. Please try again.";
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMessage = "An account already exists with this email using a different sign-in method.";
+      }
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
+      setIsGooglePopupOpen(false);
     }
   };
-
   return (
-    <div className="auth-container">
-      {registrationSuccess && (
-        <div className="success-message">
-          Registration successful! Please sign in with your credentials.
-        </div>
-      )}
-      {showResetModal && (
-        <div className="reset-modal-overlay">
-          <div className="reset-modal">
-            <h2>Check Your Email</h2>
-            <p>
-              We've sent a password reset link to: <br /> <span className="email-highlight">{formData.email}</span>
-            </p>
-            <p>
-              Please check your inbox and follow the instructions to reset your password. 
-              The link will expire in 24 hours for security reasons.
-            </p>
-            <button onClick={() => setShowResetModal(false)}>
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="auth-container">{/* Reset modal removed - toast notifications used instead */}
       <div className="auth-form-container">
-        <h1>
-          <span className="auth-highlight">Sign</span> In
-        </h1>
+          <img src="/logo-icon.svg" alt="logo-icon" />
         <form onSubmit={handleSubmit}>          <div className="form-group">
             <input
               type="email"
@@ -225,19 +213,14 @@ const SignIn = (props) => {
                 onClick={handleResetPassword}
               >
                 Forgot password?
-              </a>
-            </div>{apiError && (
-            <div className="api-error-message">
-              {apiError}
-            </div>
-          )}
+              </a>            </div>
           
           <button 
             type="submit" 
             className="auth-button"
             disabled={isLoading}
           >
-            {isLoading ? 'Signing in...' : 'Continue'}
+            {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
           
           <button 
@@ -261,16 +244,15 @@ const SignIn = (props) => {
           <span className="divider-line"></span>
         </div>
         <div className="social-text-container">
-          <p className="social-common-text">Continue with</p>
-          <div className="social-icons-row">
-            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading}>
+          <p className="social-common-text">Continue with</p>          <div className="social-icons-row">
+            <button type="button" className="social-icon-button" onClick={handleGoogleSignIn} disabled={isLoading || isGooglePopupOpen}>
               <img src="/google-icon.svg" alt="Google" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
               <img src="/apple-icon.svg" alt="Apple" className="social-icon" />
             </button>
             <button type="button" className="social-icon-button" disabled={isLoading}> {/* Add onClick handlers for Apple/Microsoft later */}
-              <img src="/Microsoft_icon.svg" alt="Microsoft" className="social-icon" />
+              <img src="/microsoft-icon.svg" alt="Microsoft" className="social-icon" />
             </button>
           </div>
         </div>

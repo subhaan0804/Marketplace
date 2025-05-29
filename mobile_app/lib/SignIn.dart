@@ -277,7 +277,7 @@ class _SignInPageState extends State<SignInPage> {
                       ],
                     ),
                     child: SvgPicture.asset(
-                      'asset/Microsoft_icon.svg.svg',
+                      'asset/microsoft-icon.svg',
                       width: 24,
                       height: 24,
                     ),
