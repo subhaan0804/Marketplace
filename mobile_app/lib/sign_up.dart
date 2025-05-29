@@ -37,59 +37,66 @@ class _SignUpPageState extends State<SignUpPage> {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text.trim();
     final String confirmPassword = _confirmPasswordController.text.trim();
-    final String phone = _phoneController.text.trim();
-
-    // Basic validation
+    final String phone = _phoneController.text.trim();    // Basic validation
     if (username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please fill in all required fields (Username, Email, Password, Confirm Password).")),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill in all required fields (Username, Email, Password, Confirm Password).")),
+      );
       return;
     }
 
     if (password != confirmPassword) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Passwords do not match.")),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Passwords do not match.")),
+      );
       return;
     }
     
     if (password.length < 6) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Password must be at least 6 characters long.")),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password must be at least 6 characters long.")),
+      );
       return;
-    }
-
-    try {
+    }    try {
       await authService.signUpWithEmailAndPassword(email, password, username, phone: phone);
-      if (mounted && authService.currentUser != null && authService.errorMessage == null) {
-        if (context.mounted && Navigator.canPop(context)) {
-          Navigator.of(context).pop();
-        }
+      // Navigate to home route to let AuthWrapper handle the authenticated state
+      // Don't check currentUser here as it may still be null due to async auth state changes
+      if (mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
       // Error is handled in AuthService
+      if (authService.errorMessage != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authService.errorMessage!),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     }
-  }
-
-  Future<void> _signInWithGoogle(BuildContext context) async {
+  }  Future<void> _signInWithGoogle(BuildContext context) async {
     final authService = Provider.of<AuthService>(context, listen: false);
     try {
       await authService.signInWithGoogle();
-      if (mounted && authService.currentUser != null && authService.errorMessage == null) {
-        if (context.mounted && Navigator.canPop(context)) {
-          Navigator.of(context).pop();
-        }
+      // Add a small delay to ensure auth state change processes
+      await Future.delayed(const Duration(milliseconds: 100));
+      // Navigate to home route to let AuthWrapper handle the authenticated state
+      if (mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
       // Error is handled in AuthService
+      if (authService.errorMessage != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authService.errorMessage!),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     }
   }
 
@@ -172,23 +179,10 @@ class _SignUpPageState extends State<SignUpPage> {
       ),
     );
   }
-
   Widget _buildSignUpForm(AuthService authService, Size size, bool isLandscape) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (authService.errorMessage != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              authService.errorMessage!,
-              style: TextStyle(
-                color: Colors.red,
-                fontSize: isLandscape ? 12 : 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
         SizedBox(height: isLandscape ? 8 : 14),
         TextField(
           controller: _usernameController,
@@ -203,14 +197,12 @@ class _SignUpPageState extends State<SignUpPage> {
               borderSide: BorderSide(color: Color(0xFFF77F00)),
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 12 : 16),
         TextField(
           controller: _emailController,
           style: const TextStyle(color: Color(0xFFEAE2B7)),
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
+          keyboardType: TextInputType.emailAddress,          decoration: const InputDecoration(
             labelText: 'Email',
             labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
             enabledBorder: OutlineInputBorder(
@@ -220,7 +212,6 @@ class _SignUpPageState extends State<SignUpPage> {
               borderSide: BorderSide(color: Color(0xFFF77F00)),
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 12 : 16),
         TextField(
@@ -241,14 +232,12 @@ class _SignUpPageState extends State<SignUpPage> {
                 _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                 color: const Color(0xFFEAE2B7),
               ),
-              onPressed: () {
-                setState(() {
+              onPressed: () {                setState(() {
                   _isPasswordVisible = !_isPasswordVisible;
                 });
               },
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 12 : 16),
         TextField(
@@ -269,14 +258,12 @@ class _SignUpPageState extends State<SignUpPage> {
                 _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
                 color: const Color(0xFFEAE2B7),
               ),
-              onPressed: () {
-                setState(() {
+              onPressed: () {                setState(() {
                   _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
                 });
               },
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 12 : 16),
         TextField(
@@ -292,12 +279,10 @@ class _SignUpPageState extends State<SignUpPage> {
             labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
             enabledBorder: OutlineInputBorder(
               borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),
-            focusedBorder: OutlineInputBorder(
+            ),            focusedBorder: OutlineInputBorder(
               borderSide: BorderSide(color: Color(0xFFF77F00)),
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 16 : 24),
         ElevatedButton(

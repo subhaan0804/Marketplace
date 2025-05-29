@@ -25,7 +25,6 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -36,8 +35,7 @@ class MyApp extends StatelessWidget {
           primary: const Color(0xFFF77F00),
         ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
-      home: const AuthWrapper(),
+      ),      home: const AuthWrapper(),
       routes: {
         '/signin': (context) => const SignInPage(),
         '/signup': (context) => const SignUpPage(),
@@ -53,6 +51,21 @@ class AuthWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     final authService = context.watch<AuthService>();
     
+    // Debug logging
+    print('AuthWrapper rebuild - currentUser: ${authService.currentUser?.email}, isGuest: ${authService.isGuest}, canAccessApp: ${authService.canAccessApp()}, isLoading: ${authService.isLoading}');
+    
+    // Show loading indicator if authentication is in progress
+    if (authService.isLoading) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF003049),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFFF77F00),
+          ),
+        ),
+      );
+    }
+    
     // Allow access if user is authenticated or in guest mode
     if (authService.canAccessApp()) {
       return const MainScreen();
@@ -64,9 +77,9 @@ class AuthWrapper extends StatelessWidget {
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
+    print('MainScreen build() called - User should see marketplace');
     final authService = context.watch<AuthService>();
     final size = MediaQuery.of(context).size;
     final orientation = MediaQuery.of(context).orientation;
@@ -151,8 +164,7 @@ class MainScreen extends StatelessWidget {
                     Expanded(
                       flex: 1,
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                        mainAxisAlignment: MainAxisAlignment.center,                        children: [
                           const Text(
                             'More Features Coming Soon!',
                             style: TextStyle(
@@ -197,8 +209,7 @@ class MainScreen extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const Spacer(),
-                    const Center(
+                    const Spacer(),                    const Center(
                       child: Text(
                         'More Features Coming Soon!',
                         style: TextStyle(

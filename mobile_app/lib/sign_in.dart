@@ -21,9 +21,7 @@ class _SignInPageState extends State<SignInPage> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  Future<void> _signIn(BuildContext context) async {
+  }  Future<void> _signIn(BuildContext context) async {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text.trim();
     final authService = Provider.of<AuthService>(context, listen: false);
@@ -38,16 +36,34 @@ class _SignInPageState extends State<SignInPage> {
     try {
       await authService.signInWithEmailAndPassword(email, password);
     } catch (e) {
-      // Error is handled in AuthService
+      // Error is handled in AuthService and displayed via errorMessage getter
+      // Show the error message to the user
+      if (authService.errorMessage != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authService.errorMessage!),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     }
   }
-
   Future<void> _signInWithGoogle(BuildContext context) async {
     final authService = Provider.of<AuthService>(context, listen: false);
     try {
       await authService.signInWithGoogle();
     } catch (e) {
       // Error is handled in AuthService
+      if (authService.errorMessage != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authService.errorMessage!),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     }
   }
 
@@ -88,14 +104,39 @@ class _SignInPageState extends State<SignInPage> {
               'Cancel',
               style: TextStyle(color: Color(0xFFF77F00)),
             ),
-          ),
-          TextButton(            onPressed: () async {
+          ),          TextButton(            onPressed: () async {
               final email = emailController.text.trim();
               if (email.isNotEmpty) {
                 await authService.sendPasswordResetEmail(email);
                 if (context.mounted) {
                   Navigator.pop(context);
+                  // Show success or error message
+                  if (authService.resetPasswordMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(authService.resetPasswordMessage!),
+                        backgroundColor: Colors.green,
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
+                  } else if (authService.errorMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(authService.errorMessage!),
+                        backgroundColor: Colors.red,
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
+                  }
                 }
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please enter your email address'),
+                    backgroundColor: Colors.red,
+                    duration: Duration(seconds: 3),
+                  ),
+                );
               }
             },
             child: const Text(
@@ -179,35 +220,10 @@ class _SignInPageState extends State<SignInPage> {
         ),
       ),
     );
-  }
-
-  Widget _buildSignInForm(AuthService authService, Size size, bool isLandscape) {
+  }  Widget _buildSignInForm(AuthService authService, Size size, bool isLandscape) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [        if (authService.errorMessage != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              authService.errorMessage!,
-              style: TextStyle(
-                color: Colors.red, 
-                fontSize: isLandscape ? 12 : 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        if (authService.resetPasswordMessage != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              authService.resetPasswordMessage!,
-              style: TextStyle(
-                color: Colors.green, 
-                fontSize: isLandscape ? 12 : 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
+      children: [
         TextField(
           controller: _emailController,
           style: const TextStyle(color: Color(0xFFEAE2B7)),
@@ -221,7 +237,6 @@ class _SignInPageState extends State<SignInPage> {
               borderSide: BorderSide(color: Color(0xFFF77F00)),
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         SizedBox(height: isLandscape ? 12 : 16),
         TextField(
@@ -249,7 +264,6 @@ class _SignInPageState extends State<SignInPage> {
               },
             ),
           ),
-          onChanged: (_) => authService.clearError(),
         ),
         const SizedBox(height: 8),
         Align(
