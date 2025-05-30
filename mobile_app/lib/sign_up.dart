@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'auth_service.dart';
 import 'package:flutter/services.dart';
+import 'home_page.dart'; // Import the homepage
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -63,10 +64,14 @@ class _SignUpPageState extends State<SignUpPage> {
     
     try {
       await authService.signUpWithEmailAndPassword(email, password, username, phone: phone);
-      // Navigate to home route to let AuthWrapper handle the authenticated state
-      // Don't check currentUser here as it may still be null due to async auth state changes
-      if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+      
+      // Check if sign-up was successful and redirect to homepage
+      if (authService.currentUser != null && context.mounted) {
+        // Navigate to HomePage and clear the navigation stack
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomePage()),
+          (route) => false,
+        );
       }
     } catch (e) {
       // Error is handled in AuthService
@@ -86,11 +91,14 @@ class _SignUpPageState extends State<SignUpPage> {
     final authService = Provider.of<AuthService>(context, listen: false);
     try {
       await authService.signInWithGoogle();
-      // Add a small delay to ensure auth state change processes
-      await Future.delayed(const Duration(milliseconds: 100));
-      // Navigate to home route to let AuthWrapper handle the authenticated state
-      if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+      
+      // Check if Google sign-in was successful and redirect to homepage
+      if (authService.currentUser != null && context.mounted) {
+        // Navigate to HomePage and clear the navigation stack
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomePage()),
+          (route) => false,
+        );
       }
     } catch (e) {
       // Error is handled in AuthService
@@ -120,6 +128,14 @@ class _SignUpPageState extends State<SignUpPage> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFFEAE2B7)),
           onPressed: () => Navigator.of(context).pop(),
         ),
+        title: const Text(
+          'Create Account',
+          style: TextStyle(
+            color: Color(0xFFEAE2B7),
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -128,14 +144,14 @@ class _SignUpPageState extends State<SignUpPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Logo
-Center(
-  child: SvgPicture.asset(
-    'asset/logo-icon.svg',
-    height: 100,
-    width: 100,
-  ),
-),
-
+              Center(
+                child: SvgPicture.asset(
+                  'asset/logo-icon.svg',
+                  height: 100,
+                  width: 100,
+                ),
+              ),
+              const SizedBox(height: 32),
               // Username field
               Container(
                 decoration: BoxDecoration(
@@ -299,7 +315,7 @@ Center(
                 ),
               ),
               const SizedBox(height: 16),
-              // Skip for now button
+              // Skip for now button - Updated to navigate directly to HomePage
               ElevatedButton(
                 onPressed: authService.isLoading
                     ? null
@@ -307,8 +323,11 @@ Center(
                         final authService =
                             Provider.of<AuthService>(context, listen: false);
                         authService.continueAsGuest();
-                        // Navigate back to AuthWrapper which will show MainScreen for guest
-                        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                        // Navigate directly to HomePage and clear navigation stack
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => const HomePage()),
+                          (route) => false,
+                        );
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,

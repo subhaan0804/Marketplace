@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'auth_service.dart';
 import 'sign_up.dart';
+import 'home_page.dart'; // Import the homepage
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -37,6 +38,15 @@ class _SignInPageState extends State<SignInPage> {
 
     try {
       await authService.signInWithEmailAndPassword(email, password);
+      
+      // Check if sign-in was successful and redirect to homepage
+      if (authService.currentUser != null && context.mounted) {
+        // Navigate to HomePage and clear the navigation stack
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomePage()),
+          (route) => false,
+        );
+      }
     } catch (e) {
       // Error is handled in AuthService and displayed via errorMessage getter
       // Show the error message to the user
@@ -56,6 +66,15 @@ class _SignInPageState extends State<SignInPage> {
     final authService = Provider.of<AuthService>(context, listen: false);
     try {
       await authService.signInWithGoogle();
+      
+      // Check if Google sign-in was successful and redirect to homepage
+      if (authService.currentUser != null && context.mounted) {
+        // Navigate to HomePage and clear the navigation stack
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomePage()),
+          (route) => false,
+        );
+      }
     } catch (e) {
       // Error is handled in AuthService
       if (authService.errorMessage != null && context.mounted) {
@@ -218,14 +237,13 @@ class _SignInPageState extends State<SignInPage> {
             children: [
               SizedBox(height: size.height * 0.02),
               // Logo - kept only on sign-in page as main identifier
-           Center(
+              Center(
                 child: SvgPicture.asset(
-                'asset/logo-icon.svg',
-                 height: 100,
+                  'asset/logo-icon.svg',
+                  height: 100,
                   width: 100,
-  ),
-),
-
+                ),
+              ),
               SizedBox(height: size.height * 0.06),
               // Email field
               Container(
@@ -332,7 +350,7 @@ class _SignInPageState extends State<SignInPage> {
                 ),
               ),
               SizedBox(height: isLandscape ? 12 : 16),
-              // Skip for now button
+              // Skip for now button - Updated to navigate directly to HomePage
               ElevatedButton(
                 onPressed: authService.isLoading
                     ? null
@@ -340,8 +358,11 @@ class _SignInPageState extends State<SignInPage> {
                         final authService =
                             Provider.of<AuthService>(context, listen: false);
                         authService.continueAsGuest();
-                        // Navigate back to AuthWrapper which will show MainScreen for guest
-                        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                        // Navigate directly to HomePage and clear navigation stack
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => const HomePage()),
+                          (route) => false,
+                        );
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
