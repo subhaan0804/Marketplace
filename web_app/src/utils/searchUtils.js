@@ -133,11 +133,11 @@ export function validateSearchParams(params) {
  */
 export function formatPrice(price) {
   if (typeof price !== 'number' || isNaN(price)) {
-    return '$0.00';
+    return '₹0.00';
   }
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
     minimumFractionDigits: 2
   }).format(price);
 }

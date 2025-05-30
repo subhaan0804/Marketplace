@@ -1,63 +1,64 @@
 import React from 'react';
-import './ProductCard.css'; // Import your CSS file for styling
+import { formatPrice } from '../../utils/searchUtils';
+import './ProductCard.css';
 
 const ProductCard = ({ product }) => {
-  // Star rating component with half-star support
-  const StarRating = ({ rating }) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-
-    // Add full stars
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <span key={`full-${i}`} className="star full-star">
-          ★
-        </span>
-      );
-    }
-
-    // Add half star if needed
-    if (hasHalfStar) {
-      stars.push(
-        <span key="half" className="star half-star">
-          ★
-        </span>
-      );
-    }
-
-    // Add empty stars
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(
-        <span key={`empty-${i}`} className="star empty-star">
-          ★
-        </span>
-      );
-    }
-
-    return <div className="star-rating">{stars}</div>;
-  };
+  // Guard against invalid product data
+  if (!product) {
+    return null;
+  }
 
   return (
-    <div className="product-card">
-      <div className="product-image">
-        <img src={product.imageUrl} alt={product.name} />
-      </div>
-      <div className="product-info">
-        <h3 className="product-title">{product.name}</h3>
-        <p className="product-description">{product.description}</p>
-        
-        <div className="product-rating">
-          <StarRating rating={product.rating || 0} />
-          <span className="rating-text">({product.rating || 0})</span>
+    <div className="product-card">      {product.images && product.images.length > 0 && (
+        <div className="product-image">
+          <img 
+            src={product.images[0]} 
+            alt={product.name || 'Product image'}
+            onError={(e) => {
+              e.target.style.display = 'none';
+              // Optional: Add a placeholder div
+              const parent = e.target.parentElement;
+              if (parent && !parent.querySelector('.image-placeholder')) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'image-placeholder';
+                placeholder.textContent = 'Image not available';
+                parent.appendChild(placeholder);
+              }
+            }}
+          />
         </div>
-        
-        <div className="product-price">
-          ${product.price.toFixed(2)}
+      )}
+        <div className="product-info">
+        <h3 className="product-name">{product.name || 'Unnamed Product'}</h3>
+        <p className="product-price">
+          {product.price !== undefined && product.price !== null 
+            ? formatPrice(product.price) 
+            : 'Price not available'
+          }
+        </p>
+        <div className="product-meta">
+          {product.category && (
+            <span className="product-category">{product.category}</span>
+          )}          {product.rating && product.rating > 0 && (
+            <span className={`product-rating ${
+              product.rating <= 2 ? 'poor' : 
+              product.rating < 4 ? 'average' : 
+              'excellent'
+            }`}>
+              {[...Array(5)].map((_, index) => (
+                <span 
+                  key={index} 
+                  className={`star ${index < Math.round(product.rating) ? 'filled' : ''}`}
+                >
+                  ★
+                </span>
+              ))}
+              <span className="rating-number">
+                {product.rating.toFixed(1)}
+              </span>
+            </span>
+          )}
         </div>
-        
-        <button className="add-to-cart">Add to Cart</button>
       </div>
     </div>
   );

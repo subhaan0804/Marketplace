@@ -1,7 +1,8 @@
 import React from 'react';
 import { useSearch } from '../../context/SearchContext';
-import { formatPrice, formatProductCount } from '../../utils/searchUtils';
+import { formatProductCount } from '../../utils/searchUtils';
 import FilterSidebar from './FilterSidebar';
+import ProductCard from './ProductCard';
 import './SearchResults.css';
 
 const SearchResults = () => {  const {
@@ -70,56 +71,13 @@ const SearchResults = () => {  const {
                 {category && category !== 'all' && ` in ${category}`}
               </p>
             </div>
-          )}
-
-          {products.length > 0 && (
+          )}          {products.length > 0 && (
             <div className="products-grid">
               {products.map((product) => (
-                <div key={product._id} className="product-card">
-                  {product.images && product.images.length > 0 && (
-                    <div className="product-image">
-                      <img 
-                        src={product.images[0]} 
-                        alt={product.name}
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                        }}
-                      />
-                    </div>
-                  )}
-                  
-                  <div className="product-info">
-                    <h3 className="product-name">{product.name}</h3>
-                    <p className="product-price">{formatPrice(product.price)}</p>
-                    <div className="product-meta">
-                      {product.category && (
-                        <span className="product-category">{product.category}</span>
-                      )}
-                      {product.rating && (
-                        <span className={`product-rating ${
-                          product.rating <= 2 ? 'poor' : 
-                          product.rating < 4 ? 'average' : 
-                          'excellent'
-                        }`}>
-                          {[...Array(5)].map((_, index) => (
-                            <span 
-                              key={index} 
-                              className={`star ${index < Math.round(product.rating) ? 'filled' : ''}`}
-                            >
-                              ★
-                            </span>
-                          ))}
-                          <span className="rating-number">
-                            {product.rating.toFixed(1)}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <ProductCard key={product._id} product={product} />
               ))}
             </div>
-          )}            {/* Pagination */}
+          )}{/* Pagination */}
           {totalPages > 1 && (
             <div className="pagination">
               <p>
