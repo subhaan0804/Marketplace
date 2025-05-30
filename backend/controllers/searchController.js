@@ -43,6 +43,19 @@ const searchProducts = async (req, res) => {
     const countResult = await Product.aggregate(countPipeline);
     const totalProducts = countResult.length > 0 ? countResult[0].total : 0;
     
+    // Get price range for the filtered results (without pagination)
+    const priceRangePipeline = buildSearchPipeline({
+      query: query.trim(),
+      category,
+      minPrice,
+      maxPrice,
+      inStock: inStock === 'true' || inStock === true,
+      priceRangeOnly: true
+    });
+    
+    const priceRangeResult = await Product.aggregate(priceRangePipeline);
+    const resultPriceRange = priceRangeResult.length > 0 ? priceRangeResult[0] : { minPrice: 0, maxPrice: 0 };
+    
     const totalPages = Math.ceil(totalProducts / parseInt(limit));
 
     res.json({
@@ -61,7 +74,12 @@ const searchProducts = async (req, res) => {
           category,
           minPrice,
           maxPrice,
-          sortBy
+          sortBy,
+          inStock
+        },
+        meta: {
+          minPrice: resultPriceRange.minPrice,
+          maxPrice: resultPriceRange.maxPrice
         }
       }
     });
