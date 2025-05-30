@@ -11,7 +11,8 @@ const searchProducts = async (req, res) => {
       maxPrice = '', 
       page = 1,
       limit = 12,
-      sortBy = 'relevance' // relevance, price-low, price-high, rating, newest
+      sortBy = 'relevance', // relevance, price-low, price-high, rating, newest
+      inStock = false
     } = req.query;
 
     // Build the aggregation pipeline
@@ -22,7 +23,8 @@ const searchProducts = async (req, res) => {
       maxPrice,
       page: parseInt(page),
       limit: parseInt(limit),
-      sortBy
+      sortBy,
+      inStock: inStock === 'true' || inStock === true
     });
 
     // Execute the aggregation
@@ -34,6 +36,7 @@ const searchProducts = async (req, res) => {
       category,
       minPrice,
       maxPrice,
+      inStock: inStock === 'true' || inStock === true,
       countOnly: true
     });
     
@@ -161,6 +164,13 @@ const getPriceRange = async (req, res) => {
           _id: null,
           minPrice: { $min: "$price" },
           maxPrice: { $max: "$price" }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          minPrice: 1,
+          maxPrice: 1
         }
       }
     ]);

@@ -155,6 +155,11 @@ const buildSearchPipeline = (filters) => {
       break;
   }
 
+  // Stock filter
+  if (filters.inStock) {
+    matchStage.stock = { $gt: 0 };
+  }
+
   pipeline.push({ $sort: sortStage });
 
   // Stage 4: Pagination
@@ -187,72 +192,6 @@ const buildSearchPipeline = (filters) => {
   return pipeline;
 };
 
-// Helper function for fuzzy search (alternative approach)
-const buildFuzzySearchPipeline = (filters) => {
-  const pipeline = [];
-
-  // Use MongoDB's text search if available
-  if (filters.query && filters.query.length > 0) {
-    pipeline.push({
-      $match: {
-        $text: { $search: filters.query },
-        isActive: true,
-      },
-    });
-
-    // Add text score
-    pipeline.push({
-      $addFields: {
-        textScore: { $meta: "textScore" },
-      },
-    });
-  } else {
-    pipeline.push({
-      $match: { isActive: true },
-    });
-  }
-
-  // Add other filters
-  const additionalMatch = {};
-
-  if (filters.category) {
-    additionalMatch.category = filters.category;
-  }
-
-  if (filters.minPrice || filters.maxPrice) {
-    additionalMatch.price = {};
-    if (filters.minPrice) additionalMatch.price.$gte = Number(filters.minPrice);
-    if (filters.maxPrice) additionalMatch.price.$lte = Number(filters.maxPrice);
-  }
-
-  if (Object.keys(additionalMatch).length > 0) {
-    pipeline.push({ $match: additionalMatch });
-  }
-
-  // Sort by text score if available
-  if (filters.query) {
-    pipeline.push({
-      $sort: { textScore: { $meta: "textScore" }, rating: -1 },
-    });
-  } else {
-    pipeline.push({
-      $sort: { rating: -1, createdAt: -1 },
-    });
-  }
-
-  // Pagination
-  const limit = filters.limit || 12;
-  const skip = (filters.page - 1) * limit;
-
-  if (skip > 0) {
-    pipeline.push({ $skip: skip });
-  }
-  pipeline.push({ $limit: limit });
-
-  return pipeline;
-};
-
 module.exports = {
-  buildSearchPipeline,
-  buildFuzzySearchPipeline,
+  buildSearchPipeline
 };
