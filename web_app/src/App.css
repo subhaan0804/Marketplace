@@ -1,18 +1,34 @@
 .app {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding: 2rem;
-  padding-top: calc(60px + 30px + 2rem); /* Space for navbar (60px) + category bar (60px) + extra padding */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+/* With navbar and category bar visible */
+.app.with-navigation {
+  padding-top: calc(60px + 60px + 2rem); /* Space for navbar (60px) + category bar (60px) + extra padding */
+}
+
+/* Auth pages without navbar/category bar */
+.app.auth-mode {
+  padding-top: 2rem; /* Only regular padding */
+}
+
 @media screen and (max-width: 640px) {
   .app {
-    padding-top: calc(50px + 50px + 1rem); /* Mobile: navbar (50px) + category bar (50px) + padding */
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+  
+  .app.with-navigation {
+    padding-top: calc(50px + 50px + 1rem); /* Mobile: navbar (50px) + category bar (50px) + padding */
+  }
+  
+  .app.auth-mode {
+    padding-top: 1rem; /* Only regular padding for mobile */
   }
 }
 
@@ -29,5 +45,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: none;
 }
 
