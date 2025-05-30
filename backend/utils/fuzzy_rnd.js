@@ -7,13 +7,13 @@ async function runFuzzySearch() {
   try {
     await client.connect();
     const db = client.db('findit');
-    const collection = db.collection('products-test');
+    const collection = db.collection('products');
 
     const searchQuery = [
       {
         $search: {
           text: {
-            query: "laptob",
+            query: "mother",
             path: "name",
             fuzzy: {
               maxEdits: 2,

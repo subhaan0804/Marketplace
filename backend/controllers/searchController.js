@@ -14,7 +14,7 @@ const searchProducts = async (req, res) => {
       sortBy = 'relevance', // relevance, price-low, price-high, rating, newest
       inStock = false,
       fuzzy = 0,  
-      minRating = ''  
+      minRating = '' 
     } = req.query;
 
     // Convert fuzzy to integer for consistent comparison
@@ -30,37 +30,60 @@ const searchProducts = async (req, res) => {
       limit: parseInt(limit),
       sortBy,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue,  
+      fuzzy: fuzzyValue, 
       minRating  
     });
 
     // Execute the aggregation
-    const results = await Product.aggregate(searchPipeline);
+    let results = await Product.aggregate(searchPipeline);
     
-    // Get total count for pagination (separate query)
+    // Fallback: If fuzzy search returns no results, try regular regex search
+    let usedFallback = false;
+    if (fuzzyValue === 1 && query.trim() && results.length === 0) {
+      console.log('Fuzzy search returned no results, falling back to regex search');
+      
+      // Build regex search pipeline as fallback
+      const fallbackPipeline = buildSearchPipeline({
+        query: query.trim(),
+        category,
+        minPrice,
+        maxPrice,
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sortBy,
+        inStock: inStock === 'true' || inStock === true,
+        minRating,
+        fuzzy: 0  // Force regex search
+      });
+      
+      results = await Product.aggregate(fallbackPipeline);
+      usedFallback = true;
+    }
+    
+    // Get total count for pagination (use same search type as main results)
     const countPipeline = buildSearchPipeline({
       query: query.trim(),
       category,
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue, 
-      minRating,  
+      fuzzy: usedFallback ? 0 : fuzzyValue, 
+      minRating,
       countOnly: true
     });
     
     const countResult = await Product.aggregate(countPipeline);
     const totalProducts = countResult.length > 0 ? countResult[0].total : 0;
     
-    // Get price range for the filtered results (without pagination)
+    // Get price range for the filtered results (use same search type as main results)
     const priceRangePipeline = buildSearchPipeline({
       query: query.trim(),
       category,
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue,  
-      minRating, 
+      fuzzy: usedFallback ? 0 : fuzzyValue,  
+      minRating,
       priceRangeOnly: true
     });
     
@@ -87,8 +110,8 @@ const searchProducts = async (req, res) => {
           maxPrice,
           sortBy,
           inStock,
-          fuzzy: fuzzyValue.toString(),  
-          minRating  
+          fuzzy: (usedFallback ? "0" : fuzzyValue.toString()), 
+          minRating
         },
         meta: {
           minPrice: resultPriceRange.minPrice,
