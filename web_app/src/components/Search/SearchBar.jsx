@@ -102,6 +102,28 @@ const SearchBar = ({ className = '', placeholder = 'Find It...' }) => {
     handleSubmit();
   };
 
+  const handleSearch = (searchTerm = inputValue) => {
+    if (searchTerm.trim()) {
+      // Include all current filters when performing search
+      const searchParams = {
+        query: searchTerm.trim(),
+        category: category || '',
+        minPrice: minPrice || '',
+        maxPrice: maxPrice || '',
+        minRating: minRating || '',
+        sortBy: sortBy || 'relevance',
+        page: 1
+      };
+      
+      updateSearchParams(searchParams);
+      performSearch(searchParams);
+      
+      if (onSearch) {
+        onSearch(searchTerm.trim());
+      }
+    }
+  };
+
   return (
     <div 
       className={`search-bar ${className}`}

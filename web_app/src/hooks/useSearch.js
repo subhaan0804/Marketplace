@@ -150,77 +150,120 @@ export function useSearchFilters() {
     minPrice,
     maxPrice,
     sortBy,
+    minRating,
     categories,
     priceRange,
+    searchMetadata,
+    query,
     updateSearchParams,
     performSearch,
-    resetSearch
+    resetSearch,
+    setSearchMetadata
   } = useSearch();
+
+  // Helper function to get all current filter values
+  const getCurrentFilters = useCallback(() => {
+    return {
+      query: query || '',
+      category: category || '',
+      minPrice: minPrice || '',
+      maxPrice: maxPrice || '',
+      minRating: minRating || '',
+      sortBy: sortBy || 'relevance'
+    };
+  }, [query, category, minPrice, maxPrice, minRating, sortBy]);
 
   // Update category filter
   const setCategory = useCallback((newCategory) => {
-    updateSearchParams({ category: newCategory, page: 1 });
-    performSearch({ category: newCategory, page: 1 });
-  }, [updateSearchParams, performSearch]);
+    const allFilters = {
+      ...getCurrentFilters(),
+      category: newCategory,
+      page: 1
+    };
+    updateSearchParams(allFilters);
+    performSearch(allFilters);
+  }, [getCurrentFilters, updateSearchParams, performSearch]);
 
   // Update price range filter
   const setPriceRange = useCallback((min, max) => {
-    updateSearchParams({ 
+    const allFilters = {
+      ...getCurrentFilters(),
       minPrice: min || '',
       maxPrice: max || '',
-      page: 1 
-    });
-    performSearch({ 
-      minPrice: min || '',
-      maxPrice: max || '',
-      page: 1 
-    });
-  }, [updateSearchParams, performSearch]);
+      page: 1
+    };
+    updateSearchParams(allFilters);
+    performSearch(allFilters);
+  }, [getCurrentFilters, updateSearchParams, performSearch]);
 
   // Update sort option
   const setSortBy = useCallback((newSortBy) => {
-    updateSearchParams({ sortBy: newSortBy, page: 1 });
-    performSearch({ sortBy: newSortBy, page: 1 });
-  }, [updateSearchParams, performSearch]);
+    const allFilters = {
+      ...getCurrentFilters(),
+      sortBy: newSortBy,
+      page: 1
+    };
+    updateSearchParams(allFilters);
+    performSearch(allFilters);
+  }, [getCurrentFilters, updateSearchParams, performSearch]);
+
+  // Update minimum rating filter
+  const setMinRating = useCallback((rating) => {
+    const allFilters = {
+      ...getCurrentFilters(),
+      minRating: rating || '',
+      page: 1
+    };
+    updateSearchParams(allFilters);
+    performSearch(allFilters);
+  }, [getCurrentFilters, updateSearchParams, performSearch]);
 
   // Clear all filters
   const clearFilters = useCallback(() => {
     resetSearch();
-  }, [resetSearch]);
+    setSearchMetadata(null);
+  }, [resetSearch, setSearchMetadata]);
 
   // Clear specific filter
   const clearFilter = useCallback((filterType) => {
-    const updates = { page: 1 };
+    const allFilters = getCurrentFilters();
     
     switch (filterType) {
       case 'category':
-        updates.category = '';
+        allFilters.category = '';
         break;
       case 'price':
-        updates.minPrice = '';
-        updates.maxPrice = '';
+        allFilters.minPrice = '';
+        allFilters.maxPrice = '';
+        break;
+      case 'rating':
+        allFilters.minRating = '';
         break;
       case 'sort':
-        updates.sortBy = 'relevance';
+        allFilters.sortBy = 'relevance';
         break;
       default:
         return;
     }
     
-    updateSearchParams(updates);
-    performSearch(updates);
-  }, [updateSearchParams, performSearch]);
+    allFilters.page = 1;
+    updateSearchParams(allFilters);
+    performSearch(allFilters);
+  }, [getCurrentFilters, updateSearchParams, performSearch]);
 
   return {
     category,
     minPrice,
     maxPrice,
     sortBy,
+    minRating,
     categories,
     priceRange,
+    searchMetadata,
     setCategory,
     setPriceRange,
     setSortBy,
+    setMinRating,
     clearFilters,
     clearFilter
   };

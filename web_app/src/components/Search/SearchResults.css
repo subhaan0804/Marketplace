@@ -4,6 +4,7 @@
   padding: 20px;
   min-height: 400px;
   background: var(--search-bg);
+  margin-top: 20px; /* Add margin for category bar */
 }
 
 /* New Layout with Sidebar */
@@ -13,11 +14,18 @@
   max-width: 1400px;
   margin: 0 auto;
   position: relative;
+  align-items: flex-start; /* Ensure proper alignment */
 }
 
 @media (max-width: 768px) {
   .search-layout {
     flex-direction: column;
+    gap: 20px;
+  }
+  
+  .search-results-container {
+    margin-top: 10px;
+    padding: 15px;
   }
 }
 
@@ -273,43 +281,148 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 30px 0;
-  border-top: 1px solid var(--search-border);
-  gap: 15px;
+  padding: 40px 20px;
+  border-top: 2px solid var(--search-border);
+  gap: 20px;
+  background: rgba(0, 48, 73, 0.3);
+  border-radius: 12px;
+  margin-top: 30px;
+  border: 1px solid var(--search-border);
 }
 
 .pagination p {
-  color: var(--search-text);
+  color: #EAE2B7 !important;
   margin: 0;
   font-size: 16px;
+  font-weight: 500;
+  background: rgba(0, 48, 73, 0.6);
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(234, 226, 183, 0.3);
+  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.2);
 }
 
 .pagination-controls {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .pagination-controls button {
-  background: var(--search-accent);
-  color: var(--search-bg);
+  background: linear-gradient(135deg, #FCBF49 0%, #F77F00 100%);
+  color: #003049 !important;
   border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
+  padding: 12px 20px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all 0.3s ease;
+  min-width: 120px;
+  box-shadow: 0 2px 8px rgba(252, 191, 73, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.pagination-controls button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.pagination-controls button:hover:not(:disabled)::before {
+  left: 100%;
 }
 
 .pagination-controls button:hover:not(:disabled) {
-  background: var(--search-secondary);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #F77F00 0%, #FCBF49 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(252, 191, 73, 0.4);
+}
+
+.pagination-controls button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(252, 191, 73, 0.3);
 }
 
 .pagination-controls button:disabled {
-  background: rgba(234, 226, 183, 0.3);
-  color: rgba(234, 226, 183, 0.6);
+  background: rgba(234, 226, 183, 0.2);
+  color: rgba(234, 226, 183, 0.4) !important;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  border: 1px solid rgba(234, 226, 183, 0.1);
+}
+
+/* Page indicator */
+.page-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 48, 73, 0.6);
+  padding: 10px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(234, 226, 183, 0.3);
+  margin: 0 10px;
+  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.2);
+}
+
+.page-indicator span {
+  color: #EAE2B7 !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.current-page {
+  color: #FCBF49 !important;
+  font-weight: 700;
+  font-size: 18px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Add icons to buttons */
+.pagination-controls button.prev-btn::before {
+  content: '← ';
+  margin-right: 4px;
+}
+
+.pagination-controls button.next-btn::after {
+  content: ' →';
+  margin-left: 4px;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .pagination {
+    padding: 30px 15px;
+    gap: 15px;
+  }
+
+  .pagination-controls {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pagination-controls button {
+    min-width: 200px;
+    padding: 14px 20px;
+    font-size: 15px;
+  }
+
+  .page-indicator {
+    order: -1;
+    margin: 0;
+  }
 }
 
 /* Responsive Design */

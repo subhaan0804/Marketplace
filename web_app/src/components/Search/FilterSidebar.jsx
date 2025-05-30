@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearch } from '../../context/SearchContext';
 import { useSearchFilters } from '../../hooks/useSearch';
 import './FilterSidebar.css';
@@ -10,18 +10,39 @@ const FilterSidebar = () => {
     category,
     minPrice,
     maxPrice,
-    sortBy
+    sortBy,
+    minRating,
+    searchMetadata
   } = useSearch();
 
   const {
     setCategory,
     setPriceRange,
     setSortBy,
+    setMinRating,
     clearFilters
   } = useSearchFilters();
 
   const [localMinPrice, setLocalMinPrice] = useState(minPrice || '');
   const [localMaxPrice, setLocalMaxPrice] = useState(maxPrice || '');
+  const [backendPriceRange, setBackendPriceRange] = useState({ min: 0, max: 1000 });
+  const [hoveredRating, setHoveredRating] = useState(0);
+
+  console.log('🏪 FilterSidebar - searchMetadata received:', searchMetadata);
+
+  // Update price range from search metadata
+  useEffect(() => {
+    console.log('🔄 FilterSidebar useEffect - searchMetadata:', searchMetadata);
+    
+    if (searchMetadata?.priceRange) {
+      const { min, max } = searchMetadata.priceRange;
+      console.log('✅ Updating backend price range from ₹', min, 'to ₹', max);
+      setBackendPriceRange({ min, max });
+      
+      setLocalMinPrice(minPrice || '');
+      setLocalMaxPrice(maxPrice || '');
+    }
+  }, [searchMetadata, minPrice, maxPrice]);
 
   // Handle category change
   const handleCategoryChange = (selectedCategory) => {
@@ -48,6 +69,23 @@ const FilterSidebar = () => {
     setLocalMaxPrice('');
   };
 
+  // Clear price filter only
+  const handleClearPrice = () => {
+    setPriceRange('', '');
+    setLocalMinPrice('');
+    setLocalMaxPrice('');
+  };
+
+  // Handle rating filter change
+  const handleRatingChange = (rating) => {
+    // If clicking the same rating, clear it; otherwise set new rating
+    if (minRating == rating) {
+      setMinRating('');
+    } else {
+      setMinRating(rating);
+    }
+  };
+
   return (
     <div className="filter-sidebar">
       <div className="filter-header">
@@ -69,10 +107,10 @@ const FilterSidebar = () => {
           className="sort-select"
         >
           <option value="relevance">Relevance</option>
-          <option value="price_low_high">Price: Low to High</option>
-          <option value="price_high_low">Price: High to Low</option>
-          <option value="rating">Rating</option>
-          <option value="newest">Newest</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+          <option value="newest">Newest First</option>
         </select>
       </div>
 
@@ -93,62 +131,98 @@ const FilterSidebar = () => {
         </select>
       </div>
 
-      {/* Price Range Filter */}
+      {/* Rating Filter */}
       <div className="filter-section">
-        <h4>Price Range</h4>
-        <div className="price-range">
-          <div className="price-inputs">
-            <input
-              type="number"
-              placeholder="Min"
-              value={localMinPrice}
-              onChange={(e) => setLocalMinPrice(e.target.value)}
-              className="price-input"
-            />
-            <span className="price-separator">to</span>
-            <input
-              type="number"
-              placeholder="Max"
-              value={localMaxPrice}
-              onChange={(e) => setLocalMaxPrice(e.target.value)}
-              className="price-input"
-            />
-          </div>
-          <button 
-            className="apply-price-btn"
-            onClick={handlePriceApply}
+        <h4>Minimum Rating</h4>
+        <div className="star-rating-filter">
+          <div 
+            className="stars-row"
+            onMouseLeave={() => setHoveredRating(0)}
           >
-            Apply
-          </button>
-          
-          {priceRange && (
-            <div className="price-range-info">
-              <small>Range: ${priceRange.min} - ${priceRange.max}</small>
+            {[1, 2, 3, 4, 5].map((starNumber) => (
+              <span 
+                key={starNumber}
+                className={`star-clickable ${
+                  (hoveredRating > 0 && starNumber <= hoveredRating) || 
+                  (hoveredRating === 0 && minRating && starNumber <= minRating) 
+                    ? 'filled' : 'empty'
+                }`}
+                onClick={() => handleRatingChange(starNumber)}
+                onMouseEnter={() => setHoveredRating(starNumber)}
+              >
+                ★
+              </span>
+            ))}
+          </div>
+          {minRating && (
+            <div className="rating-clear">
+              <button 
+                className="clear-rating-btn"
+                onClick={() => setMinRating('')}
+              >
+                Clear Rating
+              </button>
             </div>
           )}
         </div>
       </div>
 
-      {/* Active Filters */}
-      {(category || minPrice || maxPrice) && (
-        <div className="filter-section">
-          <h4>Active Filters</h4>
-          <div className="active-filters">
-            {category && (
-              <span className="filter-tag">
-                Category: {category}
-                <button onClick={() => handleCategoryChange('all')}>×</button>
-              </span>
-            )}
-            {(minPrice || maxPrice) && (
-              <span className="filter-tag">
-                Price: ${minPrice || 0} - ${maxPrice || '∞'}
-                <button onClick={() => setPriceRange('', '')}>×</button>
-              </span>
+      {/* Price Range Filter */}
+      <div className="filter-section">
+        <h4>Price Range</h4>
+        <div className="price-range">
+          <div className="price-range-info">
+            <small>Available range: ₹{backendPriceRange.min.toLocaleString()} - ₹{backendPriceRange.max.toLocaleString()}</small>
+          </div>
+          
+          <div className="price-inputs">
+            <div className="price-input-group">
+              <label htmlFor="min-price">Min Price</label>
+              <input
+                id="min-price"
+                type="number"
+                placeholder={`₹${backendPriceRange.min}`}
+                value={localMinPrice}
+                min={backendPriceRange.min}
+                max={backendPriceRange.max}
+                onChange={(e) => setLocalMinPrice(e.target.value)}
+                className="price-input"
+              />
+            </div>
+            
+            <div className="price-input-group">
+              <label htmlFor="max-price">Max Price</label>
+              <input
+                id="max-price"
+                type="number"
+                placeholder={`₹${backendPriceRange.max}`}
+                value={localMaxPrice}
+                min={backendPriceRange.min}
+                max={backendPriceRange.max}
+                onChange={(e) => setLocalMaxPrice(e.target.value)}
+                className="price-input"
+              />
+            </div>
+          </div>
+          
+          <div className="price-buttons">
+            <button 
+              className="apply-price-btn"
+              onClick={handlePriceApply}
+            >
+              Apply Price Filter
+            </button>
+            {(localMinPrice || localMaxPrice || minPrice || maxPrice) && (
+              <button 
+                className="clear-price-btn"
+                onClick={handleClearPrice}
+              >
+                Clear Price
+              </button>
             )}
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };

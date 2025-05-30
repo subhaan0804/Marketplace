@@ -26,6 +26,7 @@ const initialState = {
   // Metadata
   categories: [],
   priceRange: { min: 0, max: 1000 },
+  searchMetadata: null,
   
   // Pagination
   itemsPerPage: 12,
@@ -44,7 +45,8 @@ const SEARCH_ACTIONS = {
   SET_CATEGORIES: 'SET_CATEGORIES',
   SET_PRICE_RANGE: 'SET_PRICE_RANGE',
   RESET_SEARCH: 'RESET_SEARCH',
-  SET_PAGE: 'SET_PAGE'
+  SET_PAGE: 'SET_PAGE',
+  SET_SEARCH_METADATA: 'SET_SEARCH_METADATA'
 };
 
 // Reducer function
@@ -103,6 +105,12 @@ function searchReducer(state, action) {
         priceRange: state.priceRange
       };
       
+    case SEARCH_ACTIONS.SET_SEARCH_METADATA:
+      return {
+        ...state,
+        searchMetadata: action.payload
+      };
+      
     default:
       return state;
   }
@@ -137,71 +145,77 @@ export function SearchProvider({ children }) {
     }  }, []);
   // Perform search
   const performSearch = useCallback(async (searchParams = {}) => {
-    // Use ref to get latest state without dependencies
-    const currentState = stateRef.current;
-    
-    // Prevent concurrent searches
-    if (currentState.loading) {
-      return;
-    }
-
-    // Build params with current state and overrides
-    const params = {
-      query: currentState.query,
-      category: currentState.category,
-      minPrice: currentState.minPrice,
-      maxPrice: currentState.maxPrice,
-      sortBy: currentState.sortBy,
-      page: currentState.currentPage,
-      limit: currentState.itemsPerPage,
-      ...searchParams // Override with new params
-    };
-
-    // Create a unique key for this search to prevent duplicates
-    const searchKey = JSON.stringify(params);
-    
-    // Cancel previous search if it's the same request
-    if (currentSearchRef.current === searchKey) {
-      return;
-    }
-      currentSearchRef.current = searchKey;
-
-    // Update search params first
-    dispatch({ 
-      type: SEARCH_ACTIONS.SET_SEARCH_PARAMS, 
-      payload: searchParams 
-    });
-    
-    // Set loading state separately
     dispatch({ 
       type: SEARCH_ACTIONS.SET_LOADING, 
       payload: true 
     });
 
     try {
-      const results = await searchService.searchProducts(params);
+      const params = new URLSearchParams();
       
-      dispatch({
-        type: SEARCH_ACTIONS.SET_SEARCH_RESULTS,
-        payload: {
-          products: results.products,
-          totalCount: results.pagination.totalProducts, // Fix: use totalProducts from backend
-          totalPages: results.pagination.totalPages,
-          currentPage: results.pagination.currentPage,
-          hasNextPage: results.pagination.hasNextPage,
-          hasPrevPage: results.pagination.hasPrevPage
-        }
-      });
+      if (searchParams.query) params.append('query', searchParams.query);
+      if (searchParams.category) params.append('category', searchParams.category);
+      if (searchParams.minPrice) params.append('minPrice', searchParams.minPrice);
+      if (searchParams.maxPrice) params.append('maxPrice', searchParams.maxPrice);
+      if (searchParams.sortBy) params.append('sortBy', searchParams.sortBy);
+      if (searchParams.page) params.append('page', searchParams.page);
 
-      // Update URL
-      const url = buildSearchURL(params);
-      window.history.pushState({}, '', url);
+      const url = `/api/search?${params.toString()}`;
+      console.log('🌐 Making search request to:', url);
+
+      const response = await fetch(url);
+      const data = await response.json();
       
+      console.log('📦 Full search response:', data);
+      
+      if (response.ok && data.success) {
+        const { products, pagination, meta } = data.data;
+        
+        console.log('📊 Products received:', products?.length || 0);
+        console.log('📄 Pagination data:', pagination);
+        console.log('💰 Meta data received:', meta);
+        
+        dispatch({
+          type: SEARCH_ACTIONS.SET_SEARCH_RESULTS,
+          payload: {
+            products: products || [],
+            totalCount: pagination.totalProducts,
+            totalPages: pagination.totalPages,
+            currentPage: pagination.currentPage,
+            hasNextPage: pagination.hasNextPage,
+            hasPrevPage: pagination.hasPrevPage
+          }
+        });
+
+        // Process metadata from backend response
+        if (meta && (meta.minPrice !== undefined && meta.maxPrice !== undefined)) {
+          const metadata = {
+            priceRange: {
+              min: meta.minPrice,
+              max: meta.maxPrice
+            }
+          };
+          console.log('✅ Setting metadata in context:', metadata);
+          dispatch({
+            type: SEARCH_ACTIONS.SET_SEARCH_METADATA,
+            payload: metadata
+          });
+        } else {
+          console.log('❌ No valid meta data found');
+        }
+
+        // Update URL
+        const url = buildSearchURL(params);
+        window.history.pushState({}, '', url);
+        
+      } else {
+        dispatch({ type: SEARCH_ACTIONS.SET_ERROR, payload: data.message || 'Search failed' });
+      }
     } catch (error) {
+      console.error('💥 Search error:', error);
       dispatch({ type: SEARCH_ACTIONS.SET_ERROR, payload: error.message });
     } finally {
-      // Clear the current search key
-      currentSearchRef.current = null;
+      dispatch({ type: SEARCH_ACTIONS.SET_LOADING, payload: false });
     }
   }, []); // No dependencies to prevent re-creation
 
