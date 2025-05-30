@@ -12,8 +12,13 @@ const searchProducts = async (req, res) => {
       page = 1,
       limit = 12,
       sortBy = 'relevance', // relevance, price-low, price-high, rating, newest
-      inStock = false
+      inStock = false,
+      fuzzy = 0,  
+      minRating = ''  
     } = req.query;
+
+    // Convert fuzzy to integer for consistent comparison
+    const fuzzyValue = parseInt(fuzzy);
 
     // Build the aggregation pipeline
     const searchPipeline = buildSearchPipeline({
@@ -24,7 +29,9 @@ const searchProducts = async (req, res) => {
       page: parseInt(page),
       limit: parseInt(limit),
       sortBy,
-      inStock: inStock === 'true' || inStock === true
+      inStock: inStock === 'true' || inStock === true,
+      fuzzy: fuzzyValue,  
+      minRating  
     });
 
     // Execute the aggregation
@@ -37,6 +44,8 @@ const searchProducts = async (req, res) => {
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
+      fuzzy: fuzzyValue, 
+      minRating,  
       countOnly: true
     });
     
@@ -50,6 +59,8 @@ const searchProducts = async (req, res) => {
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
+      fuzzy: fuzzyValue,  
+      minRating, 
       priceRangeOnly: true
     });
     
@@ -75,7 +86,9 @@ const searchProducts = async (req, res) => {
           minPrice,
           maxPrice,
           sortBy,
-          inStock
+          inStock,
+          fuzzy: fuzzyValue.toString(),  
+          minRating  
         },
         meta: {
           minPrice: resultPriceRange.minPrice,
@@ -94,10 +107,10 @@ const searchProducts = async (req, res) => {
   }
 };
 
-// Get search suggestions (autocomplete)
+// Get search suggestions (autocomplete) - Enhanced with fuzzy support
 const getSearchSuggestions = async (req, res) => {
   try {
-    const { query } = req.query;
+    const { query, fuzzy = 0 } = req.query;
     
     if (!query || query.length < 2) {
       return res.json({
@@ -106,35 +119,76 @@ const getSearchSuggestions = async (req, res) => {
       });
     }
 
-    const suggestions = await Product.aggregate([
-      {
-        $match: {
-          isActive: true,
-          $or: [
-            { name: { $regex: query, $options: 'i' } },
-            { brand: { $regex: query, $options: 'i' } }
-          ]
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          names: { $addToSet: "$name" },
-          brands: { $addToSet: "$brand" }
-        }
-      },
-      {
-        $project: {
-          suggestions: {
-            $concatArrays: [
-              { $slice: ["$names", 5] },
-              { $slice: ["$brands", 3] }
-            ]
+    const fuzzyValue = parseInt(fuzzy);
+    let suggestionsPipeline;
+
+    if (fuzzyValue === 1) {
+      // Use Atlas Search for fuzzy suggestions
+      suggestionsPipeline = [
+        {
+          $search: {
+            index: "fuzzySearchForProducts",
+            text: {
+              query: query,
+              path: ["name", "brand"],
+              fuzzy: { maxEdits: 2, prefixLength: 1 }
+            }
+          }
+        },
+        {
+          $match: { isActive: true }
+        },
+        {
+          $group: {
+            _id: null,
+            names: { $addToSet: "$name" },
+            brands: { $addToSet: "$brand" }
+          }
+        },
+        {
+          $project: {
+            suggestions: {
+              $concatArrays: [
+                { $slice: ["$names", 5] },
+                { $slice: ["$brands", 3] }
+              ]
+            }
           }
         }
-      }
-    ]);
+      ];
+    } else {
+      // Use regular regex for non-fuzzy suggestions
+      suggestionsPipeline = [
+        {
+          $match: {
+            isActive: true,
+            $or: [
+              { name: { $regex: query, $options: 'i' } },
+              { brand: { $regex: query, $options: 'i' } }
+            ]
+          }
+        },
+        {
+          $group: {
+            _id: null,
+            names: { $addToSet: "$name" },
+            brands: { $addToSet: "$brand" }
+          }
+        },
+        {
+          $project: {
+            suggestions: {
+              $concatArrays: [
+                { $slice: ["$names", 5] },
+                { $slice: ["$brands", 3] }
+              ]
+            }
+          }
+        }
+      ];
+    }
 
+    const suggestions = await Product.aggregate(suggestionsPipeline);
     const suggestionList = suggestions.length > 0 ? suggestions[0].suggestions : [];
 
     res.json({
