@@ -1,118 +1,121 @@
 const buildSearchPipeline = (filters) => {
   const pipeline = [];
 
-  // Stage 1: Match - Basic filtering
-  const matchStage = {
-    isActive: true // Only show active products
-  };
-
-  // Text search with OR condition
+  // 1. Search Logic: Atlas Search for fuzzy=1, Regex for fuzzy=0
   if (filters.query && filters.query.length > 0) {
-    matchStage.$or = [
-      { name: { $regex: filters.query, $options: 'i' } },
-      { description: { $regex: filters.query, $options: 'i' } },
-      { brand: { $regex: filters.query, $options: 'i' } },
-      { tags: { $in: [new RegExp(filters.query, 'i')] } }
-    ];
+    if (filters.fuzzy === 1) {
+      // Use Atlas Search for fuzzy matching
+      const searchStage = {
+        $search: {
+          index: "fuzzySearchForProducts", // ✅ Use the name of your Atlas Search index here
+          text: {
+            query: filters.query,
+            path: ["name", "description", "brand", "tags"],
+            fuzzy: { maxEdits: 2, prefixLength: 1 }
+          }
+        }
+      };
+      pipeline.push(searchStage);
+
+      // Add Atlas Search score
+      pipeline.push({
+        $addFields: {
+          relevanceScore: { $meta: "searchScore" }
+        }
+      });
+    } else {
+      // Use regular regex search for fuzzy=0
+      // This allows partial matching like "lap" finding "laptop"
+      const regexMatchStage = {
+        isActive: true,
+        $or: [
+          { name: { $regex: filters.query, $options: 'i' } },
+          { description: { $regex: filters.query, $options: 'i' } },
+          { brand: { $regex: filters.query, $options: 'i' } },
+          { tags: { $in: [new RegExp(filters.query, 'i')] } }
+        ]
+      };
+      pipeline.push({ $match: regexMatchStage });
+
+      // Add manual relevance scoring for regex search
+      pipeline.push({
+        $addFields: {
+          relevanceScore: {
+            $add: [
+              {
+                $cond: [
+                  { $regexMatch: { input: "$name", regex: filters.query, options: "i" } },
+                  20,
+                  0
+                ]
+              },
+              {
+                $cond: [
+                  { $regexMatch: { input: "$brand", regex: filters.query, options: "i" } },
+                  15,
+                  0
+                ]
+              },
+              {
+                $cond: [
+                  { $regexMatch: { input: "$description", regex: filters.query, options: "i" } },
+                  5,
+                  0
+                ]
+              },
+              {
+                $cond: [
+                  {
+                    $or: [
+                      { $eq: [{ $toLower: "$name" }, filters.query.toLowerCase()] },
+                      { $eq: [{ $toLower: "$brand" }, filters.query.toLowerCase()] }
+                    ]
+                  },
+                  50,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      });
+    }
   }
 
-  // Category filter
-  if (filters.category && filters.category !== '') {
+  // 2. Additional Filters (only for non-regex search or when no query)
+  const matchStage = {};
+  
+  // For Atlas Search (fuzzy=1), we need a separate match stage for additional filters
+  // For regex search (fuzzy=0), we already included isActive in the regex match above
+  if (filters.fuzzy === 1 || !filters.query) {
+    matchStage.isActive = true;
+  }
+
+  if (filters.category) {
     matchStage.category = filters.category;
   }
 
-  // Price range filter
   if (filters.minPrice || filters.maxPrice) {
     matchStage.price = {};
-    if (filters.minPrice) {
-      matchStage.price.$gte = Number(filters.minPrice);
-    }
-    if (filters.maxPrice) {
-      matchStage.price.$lte = Number(filters.maxPrice);
-    }
+    if (filters.minPrice) matchStage.price.$gte = Number(filters.minPrice);
+    if (filters.maxPrice) matchStage.price.$lte = Number(filters.maxPrice);
   }
 
-  // Stock filter
   if (filters.inStock) {
     matchStage.stock = { $gt: 0 };
   }
 
-  pipeline.push({ $match: matchStage });
-
-  // If this is just for counting, return count pipeline
-  if (filters.countOnly) {
-    pipeline.push({ $count: "total" });
-    return pipeline;
+  if (filters.minRating) {
+    matchStage.rating = { $gte: Number(filters.minRating) };
   }
 
-  // If this is just for price range, return price range pipeline
-  if (filters.priceRangeOnly) {
-    pipeline.push({
-      $group: {
-        _id: null,
-        minPrice: { $min: "$price" },
-        maxPrice: { $max: "$price" }
-      }
-    });
-    pipeline.push({
-      $project: {
-        _id: 0,
-        minPrice: 1,
-        maxPrice: 1
-      }
-    });
-    return pipeline;
+  // Only add match stage if we have filters to apply
+  if (Object.keys(matchStage).length > 0) {
+    pipeline.push({ $match: matchStage });
   }
 
-  // Stage 2: Add relevance scoring (only if there's a search query)
-  if (filters.query && filters.query.length > 0) {
-    pipeline.push({
-      $addFields: {
-        relevanceScore: {
-          $add: [
-            // Name match gets highest score
-            { 
-              $cond: [
-                { $regexMatch: { input: "$name", regex: filters.query, options: "i" } }, 
-                20, 
-                0
-              ] 
-            },
-            // Brand match gets medium score
-            { 
-              $cond: [
-                { $regexMatch: { input: "$brand", regex: filters.query, options: "i" } }, 
-                15, 
-                0
-              ] 
-            },
-            // Description match gets lower score
-            { 
-              $cond: [
-                { $regexMatch: { input: "$description", regex: filters.query, options: "i" } }, 
-                5, 
-                0
-              ] 
-            },
-            // Exact match bonus
-            {
-              $cond: [
-                { 
-                  $or: [
-                    { $eq: [{ $toLower: "$name" }, filters.query.toLowerCase()] },
-                    { $eq: [{ $toLower: "$brand" }, filters.query.toLowerCase()] }
-                  ]
-                },
-                50,
-                0
-              ]
-            }
-          ]
-        }
-      }
-    });
-  } else {
-    // If no search query, set relevance to 0
+  // Add relevance score for no-query searches
+  if (!filters.query || filters.query.length === 0) {
     pipeline.push({
       $addFields: {
         relevanceScore: 0
@@ -120,34 +123,49 @@ const buildSearchPipeline = (filters) => {
     });
   }
 
-  // Stage 3: Sorting
+  // 3. Price Range Only
+  if (filters.priceRangeOnly) {
+    return [
+      ...pipeline,
+      {
+        $group: {
+          _id: null,
+          minPrice: { $min: "$price" },
+          maxPrice: { $max: "$price" }
+        }
+      },
+      { $project: { _id: 0, minPrice: 1, maxPrice: 1 } }
+    ];
+  }
+
+  // 4. Count Only
+  if (filters.countOnly) {
+    return [...pipeline, { $count: "total" }];
+  }
+
+  // 5. Sort Stage
   const sortStage = {};
-  
+
   switch (filters.sortBy) {
     case 'price-low':
       sortStage.price = 1;
-      sortStage.rating = -1;
       break;
     case 'price-high':
       sortStage.price = -1;
-      sortStage.rating = -1;
       break;
     case 'rating':
       sortStage.rating = -1;
-      sortStage.relevanceScore = -1;
       break;
     case 'newest':
       sortStage.createdAt = -1;
-      sortStage.relevanceScore = -1;
       break;
     case 'relevance':
     default:
-      if (filters.query && filters.query.length > 0) {
+      if (filters.query) {
         sortStage.relevanceScore = -1;
         sortStage.rating = -1;
         sortStage.createdAt = -1;
       } else {
-        // If no search query, sort by rating and newest
         sortStage.rating = -1;
         sortStage.createdAt = -1;
       }
@@ -156,16 +174,13 @@ const buildSearchPipeline = (filters) => {
 
   pipeline.push({ $sort: sortStage });
 
-  // Stage 4: Pagination
+  // 6. Pagination
   const limit = filters.limit || 12;
   const skip = (filters.page - 1) * limit;
-  
-  if (skip > 0) {
-    pipeline.push({ $skip: skip });
-  }
+  if (skip > 0) pipeline.push({ $skip: skip });
   pipeline.push({ $limit: limit });
 
-  // Stage 5: Project - Clean up the output
+  // 7. Projection
   pipeline.push({
     $project: {
       name: 1,
@@ -179,7 +194,7 @@ const buildSearchPipeline = (filters) => {
       tags: 1,
       createdAt: 1,
       sellerId: 1,
-      relevanceScore: 1 // Keep for debugging, remove in production
+      relevanceScore: 1 // keep only if you want debug
     }
   });
 
