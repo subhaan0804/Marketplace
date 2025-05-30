@@ -1,7 +1,7 @@
 .app {
   width: 100%;
   margin: 0;
-  padding: 2rem;
+  padding: 0rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -9,7 +9,9 @@
 
 /* With navbar and category bar visible */
 .app.with-navigation {
-  padding-top: calc(60px + 60px + 2rem); /* Space for navbar (60px) + category bar (60px) + extra padding */
+  padding-top: calc(
+    60px + 60px + 0.1rem
+  ); /* Space for navbar (60px) + category bar (60px) + extra padding */
 }
 
 /* Auth pages without navbar/category bar */
@@ -22,11 +24,13 @@
     padding-left: 1rem;
     padding-right: 1rem;
   }
-  
+
   .app.with-navigation {
-    padding-top: calc(50px + 50px + 1rem); /* Mobile: navbar (50px) + category bar (50px) + padding */
+    padding-top: calc(
+      50px + 50px + 1rem
+    ); /* Mobile: navbar (50px) + category bar (50px) + padding */
   }
-  
+
   .app.auth-mode {
     padding-top: 1rem; /* Only regular padding for mobile */
   }
@@ -48,4 +52,3 @@
   width: 100%;
   max-width: none;
 }
-
