@@ -1,35 +1,44 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './CategoryBar.css';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useSearch } from '../../context/SearchContext';
 
 const CategoryBar = () => {
   const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [showRightArrow, setShowRightArrow] = useState(false);  const [activeCategory, setActiveCategory] = useState('all');
   const scrollContainerRef = useRef(null);
-  // Sample categories - replace with your actual categories
+  const { performSearch, category } = useSearch();
+    // Sync the active category with the search context's category
+  useEffect(() => {
+    if (category) {
+      setActiveCategory(category);
+    } else {
+      setActiveCategory('all');
+    }
+  }, [category]);
+
+  // Get categories from SearchContext and map them with icons
+  const { categories: backendCategories } = useSearch();
+  
+  // Category icon mapping based on backend categories
+  const categoryIcons = {
+    'Electronics': '📱',
+    'Sports': '⚽',
+    'Books': '📚',
+    'Home': '🏠',
+    'Beauty': '💄',
+    'Food': '🍕'
+  };
+  
+  // Build categories array with backend data
   const categories = [
     { id: 'all', name: 'All Categories', icon: '🛒' },
-    { id: 'electronics', name: 'Electronics', icon: '📱' },
-    { id: 'fashion', name: 'Fashion', icon: '👕' },
-    { id: 'home', name: 'Home & Garden', icon: '🏠' },
-    { id: 'sports', name: 'Sports', icon: '⚽' },
-    { id: 'books', name: 'Books', icon: '📚' },
-    { id: 'automotive', name: 'Automotive', icon: '🚗' },
-    { id: 'health', name: 'Health & Beauty', icon: '💄' },
-    { id: 'toys', name: 'Toys & Games', icon: '🎮' },
-    { id: 'music', name: 'Music', icon: '🎵' },
-    { id: 'art', name: 'Art & Crafts', icon: '🎨' },
-    { id: 'jewelry', name: 'Jewelry', icon: '💎' },
-    { id: 'pets', name: 'Pet Supplies', icon: '🐕' },
-    { id: 'food', name: 'Food & Beverage', icon: '🍕' },
-    { id: 'travel', name: 'Travel', icon: '✈️' },
-    { id: 'office', name: 'Office Supplies', icon: '📋' },
-    { id: 'baby', name: 'Baby & Kids', icon: '👶' },
-    { id: 'outdoor', name: 'Outdoor & Garden', icon: '🌳' },
-    { id: 'tools', name: 'Tools & Hardware', icon: '🔧' },
-    { id: 'shoes', name: 'Shoes & Footwear', icon: '👟' },
-  ];  const checkScrollButtons = () => {
+    ...backendCategories.map(cat => ({
+      id: cat,
+      name: cat,
+      icon: categoryIcons[cat] || '📦' // Default icon if not mapped
+    }))
+  ];const checkScrollButtons = () => {
     const container = scrollContainerRef.current;
     if (container) {
       setShowLeftArrow(container.scrollLeft > 0);
@@ -62,13 +71,14 @@ const CategoryBar = () => {
         behavior: 'smooth',
       });
     }
-  };
-
-  const handleCategoryClick = (categoryId) => {
+  };  const handleCategoryClick = (categoryId) => {
     setActiveCategory(categoryId);
-    // Add your category filter logic here
-    console.log('Selected category:', categoryId);
-  };  return (
+    
+    // Perform search with selected category
+    // If 'all' is selected, clear the category filter
+    const categoryParam = categoryId === 'all' ? '' : categoryId;
+    performSearch({ category: categoryParam, page: 1 });
+  };return (
     <div className="category-bar">
       <div className="category-bar-container">
         {/* Left scroll arrow */}

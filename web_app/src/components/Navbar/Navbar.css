@@ -60,56 +60,10 @@
   justify-content: center;
 }
 
-.navbar-search-container {
-  position: relative;
+/* Ensure our SearchBar component integrates well */
+.navbar-search .search-bar {
   width: 100%;
   max-width: 500px;
-  display: flex;
-  align-items: center;
-}
-
-.navbar-search-icon {
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.7;
-  display: flex;
-  align-items: center;
-}
-
-.navbar-search-icon img {
-  width: var(--search-icon-size);
-  height: var(--search-icon-size);
-  filter: brightness(0) saturate(100%) invert(89%) sepia(13%) saturate(1159%) hue-rotate(342deg) brightness(96%) contrast(89%);
-}
-
-.navbar-search input {
-  width: 100%;
-  padding: 8px 15px 8px 45px;
-  background-color: var(--navbar-shadow);
-  border: 2px solid transparent;
-  border-radius: var(--border-radius-lg);
-  font-size: 1rem;
-  color: var(--navbar-text);
-  transition: var(--transition);
-}
-
-.navbar-search input::placeholder {
-  color: rgba(234, 226, 183, 0.7);
-}
-
-.navbar-search input:focus {
-  outline: none;
-  border-color: var(--navbar-accent);
-  background-color: var(--navbar-shadow-focus);
-}
-
-.navbar-search:focus-within .navbar-search-icon img {
-  opacity: 1;
-  filter: brightness(0) saturate(100%) invert(69%) sepia(85%) saturate(2497%) hue-rotate(1deg) brightness(102%) contrast(93%);
 }
 
 /* =========================
@@ -423,8 +377,7 @@
   .navbar-actions.mobile-open {
     transform: translateX(0);
   }
-  
-  /* Search bar mobile - consolidated styles */
+    /* Search bar mobile - updated for SearchBar component */
   .navbar-search {
     position: relative;
     left: 0;
@@ -442,26 +395,8 @@
     transition: none;
   }
   
-  .navbar-search-container {
+  .navbar-search .search-bar {
     max-width: 100%;
-  }
-  
-  .navbar-search input {
-    width: 100%;
-    max-width: 100%;
-    padding: 12px 15px 12px 40px;
-    font-size: 1rem;
-    height: 44px;
-    box-sizing: border-box;
-  }
-  
-  .navbar-search-icon {
-    left: 12px;
-  }
-  
-  .navbar-search-icon img {
-    width: var(--search-icon-size-mobile);
-    height: var(--search-icon-size-mobile);
   }
   
   /* Mobile action buttons - consolidated */
@@ -592,17 +527,7 @@
     padding: 6px 8px 6px 30px;
     font-size: 0.85rem;
   }
-  
-  .navbar-search-icon {
-    left: 10px;
-  }
-  
-  .navbar-search-icon img {
-    width: var(--search-icon-size-mobile);
-    height: var(--search-icon-size-mobile);
-  }
-  
-  .navbar-actions {
+    .navbar-actions {
     gap: 5px;
   }
   

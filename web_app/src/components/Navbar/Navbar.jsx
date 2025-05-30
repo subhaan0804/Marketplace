@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useSearch } from '../../context/SearchContext';
+import SearchBar from '../Search/SearchBar';
 import './Navbar.css';
 
 // React Icons - Consistent marketplace icons
@@ -14,13 +16,19 @@ import {
   LogOut
 } from 'lucide-react';
 
-const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAuth();
+const Navbar = ({ onShowAuth }) => {
+  const { currentUser, logout, isSyncingProfile } = useAuth();
+  const { initializeSearch } = useSearch();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
   const mobileMenuRef = useRef(null);
-  const searchRef = useRef(null);
   const isAuthenticated = !!currentUser;
+
+  // Initialize search data when component mounts
+  useEffect(() => {
+    initializeSearch();
+  }, [initializeSearch]);
   
   // Handle window resize for mobile responsiveness
   useEffect(() => {
@@ -103,13 +111,8 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
         </a>
       </div>      {/* Search Bar and Mobile Menu Toggle Group */}
       <div className="navbar-search-mobile-group">
-        <div ref={searchRef} className="navbar-search">
-          <div className="navbar-search-container">
-            <div className="navbar-search-icon">
-              <img src="/search-icon.svg" alt="Search" />
-            </div>
-            <input type="text" placeholder="Find It..." />
-          </div>
+        <div className="navbar-search">
+          <SearchBar placeholder="Find It..." />
         </div>
         
         {/* Mobile Menu Toggle Button */}
@@ -215,9 +218,8 @@ const Navbar = () => {  const { currentUser, logout, isSyncingProfile } = useAut
                   </li>
                 </ul>
               </div>
-            )}
-          </div>) : (
-          <a href="/auth" className="navbar-login-link">Sign In</a>
+            )}          </div>) : (
+          <button onClick={onShowAuth} className="navbar-login-link">Sign In</button>
         )}
       </div>
     </nav>

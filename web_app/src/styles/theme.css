@@ -1,0 +1,49 @@
+:root {
+  /* Primary Colors */
+  --color-primary: #003049;
+  --color-secondary: #FCBF49;
+  --color-accent: #F77F00;
+  --color-background: #EAE2B7;
+  
+  /* UI Colors */
+  --color-white: #ffffff;
+  --color-border: #e9ecef;
+  --color-shadow: rgba(0, 48, 73, 0.12);
+  
+  /* Text Colors */
+  --color-text-primary: #003049;
+  --color-text-secondary: #6c757d;
+  
+  /* Rating Colors */
+  --color-rating-poor: #dc3545;
+  --color-rating-average: #F77F00;
+  --color-rating-excellent: #28a745;
+  
+  /* Interactive States */
+  --color-hover: #F77F00;
+  --color-active: #FCBF49;
+  --color-disabled: #e9ecef;
+  
+  /* Semantic Colors */
+  --color-success: #28a745;
+  --color-error: #dc3545;
+  --color-warning: #F77F00;
+  --color-info: #17a2b8;
+  
+  /* Search component dark theme variables */
+  --search-bg: #003049;
+  --search-text: #EAE2B7;
+  --search-accent: #FCBF49;
+  --search-secondary: #F77F00;
+  --search-border: rgba(234, 226, 183, 0.3);
+  --search-hover: rgba(252, 191, 73, 0.2);
+  --search-card-bg: #003049;
+  --search-card-text: #EAE2B7;
+  --search-sidebar-bg: #003049;
+  --search-sidebar-text: #EAE2B7;
+  
+  /* Layout variables */
+  --border-radius: 12px;
+  --box-shadow: 0 4px 12px rgba(0, 48, 73, 0.15);
+  --transition: all 0.3s ease;
+}
