@@ -37,7 +37,9 @@ class _SignUpPageState extends State<SignUpPage> {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text.trim();
     final String confirmPassword = _confirmPasswordController.text.trim();
-    final String phone = _phoneController.text.trim();    // Basic validation
+    final String phone = _phoneController.text.trim();
+    
+    // Basic validation
     if (username.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please fill in all required fields (Username, Email, Password, Confirm Password).")),
@@ -57,7 +59,9 @@ class _SignUpPageState extends State<SignUpPage> {
         const SnackBar(content: Text("Password must be at least 6 characters long.")),
       );
       return;
-    }    try {
+    }
+    
+    try {
       await authService.signUpWithEmailAndPassword(email, password, username, phone: phone);
       // Navigate to home route to let AuthWrapper handle the authenticated state
       // Don't check currentUser here as it may still be null due to async auth state changes
@@ -76,7 +80,9 @@ class _SignUpPageState extends State<SignUpPage> {
         );
       }
     }
-  }  Future<void> _signInWithGoogle(BuildContext context) async {
+  }
+  
+  Future<void> _signInWithGoogle(BuildContext context) async {
     final authService = Provider.of<AuthService>(context, listen: false);
     try {
       await authService.signInWithGoogle();
@@ -104,14 +110,11 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget build(BuildContext context) {
     final authService = context.watch<AuthService>();
     final size = MediaQuery.of(context).size;
-    final orientation = MediaQuery.of(context).orientation;
-    final isLandscape = orientation == Orientation.landscape;
-    final logoSize = isLandscape ? 60.0 : (size.width < 600 ? 70.0 : 80.0);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF003049),
+      backgroundColor: const Color(0xFF002642), // Dark blue from design
       appBar: AppBar(
-        backgroundColor: const Color(0xFF003049),
+        backgroundColor: const Color(0xFF002642),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Color(0xFFEAE2B7)),
@@ -120,281 +123,252 @@ class _SignUpPageState extends State<SignUpPage> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isLandscape ? size.width * 0.15 : 24,
-            vertical: isLandscape ? 16 : 24,
-          ),
-          child: isLandscape
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Left side - Logo and branding
-                    Expanded(
-                      flex: 1,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(height: size.height * 0.1),
-                          SvgPicture.asset(
-                            'asset/logo-icon.svg',
-                            height: logoSize,
-                            width: logoSize,
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'You Found us!',
-                            style: TextStyle(
-                              color: Color(0xFFEAE2B7),
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 32),
-                    // Right side - Form
-                    Expanded(
-                      flex: 1,
-                      child: _buildSignUpForm(authService, size, isLandscape),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: SvgPicture.asset(
-                        'asset/logo-icon.svg',
-                        height: logoSize,
-                        width: logoSize,
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.02),
-                    _buildSignUpForm(authService, size, isLandscape),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-  Widget _buildSignUpForm(AuthService authService, Size size, bool isLandscape) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(height: isLandscape ? 8 : 14),
-        TextField(
-          controller: _usernameController,
-          style: const TextStyle(color: Color(0xFFEAE2B7)),
-          decoration: const InputDecoration(
-            labelText: 'Username',
-            labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFF77F00)),
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        TextField(
-          controller: _emailController,
-          style: const TextStyle(color: Color(0xFFEAE2B7)),
-          keyboardType: TextInputType.emailAddress,          decoration: const InputDecoration(
-            labelText: 'Email',
-            labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFF77F00)),
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        TextField(
-          controller: _passwordController,
-          style: const TextStyle(color: Color(0xFFEAE2B7)),
-          obscureText: !_isPasswordVisible,
-          decoration: InputDecoration(
-            labelText: 'Password',
-            labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
-            enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),
-            focusedBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFF77F00)),
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                color: const Color(0xFFEAE2B7),
-              ),
-              onPressed: () {                setState(() {
-                  _isPasswordVisible = !_isPasswordVisible;
-                });
-              },
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        TextField(
-          controller: _confirmPasswordController,
-          style: const TextStyle(color: Color(0xFFEAE2B7)),
-          obscureText: !_isConfirmPasswordVisible,
-          decoration: InputDecoration(
-            labelText: 'Confirm Password',
-            labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
-            enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),
-            focusedBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFF77F00)),
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                color: const Color(0xFFEAE2B7),
-              ),
-              onPressed: () {                setState(() {
-                  _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
-                });
-              },
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        TextField(
-          controller: _phoneController,
-          style: const TextStyle(color: Color(0xFFEAE2B7)),
-          keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(10),
-          ],
-          decoration: const InputDecoration(
-            labelText: 'Phone Number (Optional)',
-            labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFEAE2B7)),
-            ),            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFF77F00)),
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 16 : 24),
-        ElevatedButton(
-          onPressed: authService.isLoading ? null : () => _signUp(context),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFF77F00),
-            padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            minimumSize: Size(double.infinity, isLandscape ? 45 : 50),
-          ),
-          child: Text(
-            authService.isLoading ? "Signing Up..." : "Sign Up",
-            style: TextStyle(
-              color: const Color(0xFFEAE2B7),
-              fontSize: isLandscape ? 14 : 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Or Continue With",
-              style: TextStyle(
-                color: const Color(0xFFEAE2B7),
-                fontSize: isLandscape ? 12 : 14,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        ElevatedButton(
-          onPressed: authService.isLoading ? null : () => _signInWithGoogle(context),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            minimumSize: Size(double.infinity, isLandscape ? 45 : 50),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SvgPicture.asset(
-                'asset/google-icon.svg',
-                height: isLandscape ? 20 : 24,
-                width: isLandscape ? 20 : 24,
-              ),
-              SizedBox(width: isLandscape ? 8 : 12),
-              Text(
-                authService.isLoading ? "Signing In..." : "Sign Up With Google",
-                style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: isLandscape ? 14 : 16,
-                  fontWeight: FontWeight.bold,
+              // Logo
+Center(
+  child: SvgPicture.asset(
+    'asset/logo-icon.svg',
+    height: 100,
+    width: 100,
+  ),
+),
+
+              // Username field
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFEAE2B7)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _usernameController,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  decoration: const InputDecoration(
+                    labelText: 'Username',
+                    labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
                 ),
               ),
+              const SizedBox(height: 16),
+              // Email field
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFEAE2B7)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _emailController,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Password field
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFEAE2B7)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _passwordController,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  obscureText: !_isPasswordVisible,
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        color: const Color(0xFFEAE2B7),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isPasswordVisible = !_isPasswordVisible;
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Confirm Password field
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFEAE2B7)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _confirmPasswordController,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  obscureText: !_isConfirmPasswordVisible,
+                  decoration: InputDecoration(
+                    labelText: 'Confirm Password',
+                    labelStyle: const TextStyle(color: Color(0xFFEAE2B7)),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        color: const Color(0xFFEAE2B7),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Phone Number field
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFEAE2B7)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _phoneController,
+                  style: const TextStyle(color: Color(0xFFEAE2B7)),
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Phone Number (Optional)',
+                    labelStyle: TextStyle(color: Color(0xFFEAE2B7)),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              // Already have an account text
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Already have an account? ",
+                    style: TextStyle(
+                      color: Color(0xFFEAE2B7),
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: authService.isLoading ? null : () => Navigator.pop(context),
+                    child: const Text(
+                      "Sign in",
+                      style: TextStyle(
+                        color: Color(0xFFFF8000),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              // Sign Up button
+              ElevatedButton(
+                onPressed: authService.isLoading ? null : () => _signUp(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF8000),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: Text(
+                  authService.isLoading ? "Signing Up..." : "Sign Up",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Skip for now button
+              ElevatedButton(
+                onPressed: authService.isLoading
+                    ? null
+                    : () {
+                        final authService =
+                            Provider.of<AuthService>(context, listen: false);
+                        authService.continueAsGuest();
+                        // Navigate back to AuthWrapper which will show MainScreen for guest
+                        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  side: const BorderSide(color: Color(0xFFEAE2B7)),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: const Text(
+                  "Skip for now",
+                  style: TextStyle(
+                    color: Color(0xFFEAE2B7),
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              // OR divider
+              const Row(
+                children: [
+                  Expanded(
+                    child: Divider(color: Color(0xFFEAE2B7), thickness: 1),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      "OR",
+                      style: TextStyle(color: Color(0xFFEAE2B7), fontSize: 16),
+                    ),
+                  ),
+                  Expanded(
+                    child: Divider(color: Color(0xFFEAE2B7), thickness: 1),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              // Google sign-in button only
+              Center(
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF8000),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    onPressed: authService.isLoading ? null : () => _signInWithGoogle(context),
+                    icon: SvgPicture.asset(
+                      'asset/google-icon.svg',
+                      width: 30,
+                      height: 30,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
           ),
         ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        TextButton(
-          onPressed: authService.isLoading
-              ? null
-              : () {
-                  final authService =
-                      Provider.of<AuthService>(context, listen: false);
-                  authService.continueAsGuest();
-                  // Navigate back to AuthWrapper which will show MainScreen for guest
-                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-                },
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16),
-          ),
-          child: Text(
-            "Skip For Now",
-            style: TextStyle(
-              color: const Color(0xFFEAE2B7),
-              fontSize: isLandscape ? 14 : 16,
-            ),
-          ),
-        ),
-        SizedBox(height: isLandscape ? 12 : 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Already Have an Account? ",
-              style: TextStyle(
-                color: const Color(0xFFEAE2B7),
-                fontSize: isLandscape ? 12 : 14,
-              ),
-            ),
-            TextButton(
-              onPressed: authService.isLoading ? null : () => Navigator.pop(context),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              child: Text(
-                "Sign In",
-                style: TextStyle(
-                  color: const Color(0xFFF77F00),
-                  fontWeight: FontWeight.bold,
-                  fontSize: isLandscape ? 12 : 14,
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: isLandscape ? 16 : 24),
-      ],
+      ),
     );
   }
 }

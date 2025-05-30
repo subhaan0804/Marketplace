@@ -28,14 +28,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Marketplace App',
+      title: 'FindIt App',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF77F00),
-          primary: const Color(0xFFF77F00),
+          seedColor: const Color(0xFFFF8000), // Orange color from design
+          primary: const Color(0xFFFF8000),
         ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),      home: const AuthWrapper(),
+      ),
+      home: const AuthWrapper(),
       routes: {
         '/signin': (context) => const SignInPage(),
         '/signup': (context) => const SignUpPage(),
@@ -57,10 +58,10 @@ class AuthWrapper extends StatelessWidget {
     // Show loading indicator if authentication is in progress
     if (authService.isLoading) {
       return const Scaffold(
-        backgroundColor: Color(0xFF003049),
+        backgroundColor: Color(0xFF002642), // Dark blue from design
         body: Center(
           child: CircularProgressIndicator(
-            color: Color(0xFFF77F00),
+            color: Color(0xFFFF8000), // Orange color from design
           ),
         ),
       );
@@ -86,34 +87,36 @@ class MainScreen extends StatelessWidget {
     final isLandscape = orientation == Orientation.landscape;
     
     return Scaffold(
-      backgroundColor: const Color(0xFF003049),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF003049),
-        title: const Text(
-          'Marketplace',
-          style: TextStyle(color: Color(0xFFEAE2B7)),
+      backgroundColor: const Color(0xFF002642), // Dark blue from design
+appBar: AppBar(
+  backgroundColor: const Color(0xFF002642),
+  title: SvgPicture.asset(
+    'asset/logo-icon.svg',
+    height: 32,
+    width: 32,
+    ),
+  
+  actions: [
+    if (authService.isGuest)
+      TextButton(
+        onPressed: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const SignInPage()),
         ),
-        elevation: 0,
-        actions: [
-          if (authService.isGuest)
-            TextButton(
-              onPressed: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const SignInPage()),
-              ),
-              child: const Text(
-                'Sign In',
-                style: TextStyle(color: Color(0xFFEAE2B7)),
-              ),
-            )
-          else
-            IconButton(
-              icon: const Icon(Icons.logout, color: Color(0xFFEAE2B7)),
-              onPressed: () async {
-                await authService.signOut();
-              },
-            ),
-        ],
+        child: const Text(
+          'Sign In',
+          style: TextStyle(color: Color(0xFFFF8000)),
+        ),
+      )
+    else
+      IconButton(
+        icon: const Icon(Icons.logout, color: Color(0xFFEAE2B7)),
+        onPressed: () async {
+          await authService.signOut();
+        },
       ),
+  ],
+),
+
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -123,36 +126,30 @@ class MainScreen extends StatelessWidget {
           child: isLandscape
               ? Row(
                   children: [
-                    // Left side - Logo and welcome text
+                    // Left side - Welcome text only (removed logo)
                     Expanded(
                       flex: 1,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SvgPicture.asset(
-                            'asset/logo-icon.svg',
-                            height: 60,
-                            width: 60,
-                          ),
-                          const SizedBox(height: 16),
                           const Text(
                             'Welcome Back,',
                             style: TextStyle(
                               color: Color(0xFFEAE2B7),
-                              fontSize: 20,
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 12),
                           Text(
                             authService.isGuest
                                 ? 'Guest User'
                                 : (authService.displayName ?? 'User'),
                             style: const TextStyle(
-                              color: Color(0xFFF77F00),
-                              fontSize: 16,
+                              color: Color(0xFFFF8000),
+                              fontSize: 20,
                               fontWeight: FontWeight.w500,
                             ),
                             textAlign: TextAlign.center,
@@ -164,7 +161,8 @@ class MainScreen extends StatelessWidget {
                     Expanded(
                       flex: 1,
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,                        children: [
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
                           const Text(
                             'More Features Coming Soon!',
                             style: TextStyle(
@@ -181,35 +179,28 @@ class MainScreen extends StatelessWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: size.height * 0.02),
-                    Center(
-                      child: SvgPicture.asset(
-                        'asset/logo-icon.svg',
-                        height: size.width < 600 ? 60 : 80,
-                        width: size.width < 600 ? 60 : 80,
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.03),
+                    SizedBox(height: size.height * 0.05),
                     Text(
                       'Welcome Back,',
                       style: TextStyle(
                         color: const Color(0xFFEAE2B7),
-                        fontSize: size.width < 600 ? 22 : 24,
+                        fontSize: size.width < 600 ? 24 : 28,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Text(
                       authService.isGuest
                           ? 'Guest User'
                           : (authService.displayName ?? 'User'),
                       style: TextStyle(
-                        color: const Color(0xFFF77F00),
-                        fontSize: size.width < 600 ? 18 : 20,
+                        color: const Color(0xFFFF8000),
+                        fontSize: size.width < 600 ? 20 : 22,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const Spacer(),                    const Center(
+                    const Spacer(),
+                    const Center(
                       child: Text(
                         'More Features Coming Soon!',
                         style: TextStyle(
