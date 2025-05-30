@@ -3,21 +3,21 @@ const buildSearchPipeline = (filters) => {
 
   // Stage 1: Match - Basic filtering
   const matchStage = {
-    isActive: true, // Only show active products
+    isActive: true // Only show active products
   };
 
   // Text search with OR condition
   if (filters.query && filters.query.length > 0) {
     matchStage.$or = [
-      { name: { $regex: filters.query, $options: "i" } },
-      { description: { $regex: filters.query, $options: "i" } },
-      { brand: { $regex: filters.query, $options: "i" } },
-      { tags: { $in: [new RegExp(filters.query, "i")] } },
+      { name: { $regex: filters.query, $options: 'i' } },
+      { description: { $regex: filters.query, $options: 'i' } },
+      { brand: { $regex: filters.query, $options: 'i' } },
+      { tags: { $in: [new RegExp(filters.query, 'i')] } }
     ];
   }
 
   // Category filter
-  if (filters.category && filters.category !== "") {
+  if (filters.category && filters.category !== '') {
     matchStage.category = filters.category;
   }
 
@@ -32,11 +32,35 @@ const buildSearchPipeline = (filters) => {
     }
   }
 
+  // Stock filter
+  if (filters.inStock) {
+    matchStage.stock = { $gt: 0 };
+  }
+
   pipeline.push({ $match: matchStage });
 
   // If this is just for counting, return count pipeline
   if (filters.countOnly) {
     pipeline.push({ $count: "total" });
+    return pipeline;
+  }
+
+  // If this is just for price range, return price range pipeline
+  if (filters.priceRangeOnly) {
+    pipeline.push({
+      $group: {
+        _id: null,
+        minPrice: { $min: "$price" },
+        maxPrice: { $max: "$price" }
+      }
+    });
+    pipeline.push({
+      $project: {
+        _id: 0,
+        minPrice: 1,
+        maxPrice: 1
+      }
+    });
     return pipeline;
   }
 
@@ -47,101 +71,76 @@ const buildSearchPipeline = (filters) => {
         relevanceScore: {
           $add: [
             // Name match gets highest score
-            {
+            { 
               $cond: [
-                {
-                  $regexMatch: {
-                    input: "$name",
-                    regex: filters.query,
-                    options: "i",
-                  },
-                },
-                20,
-                0,
-              ],
+                { $regexMatch: { input: "$name", regex: filters.query, options: "i" } }, 
+                20, 
+                0
+              ] 
             },
             // Brand match gets medium score
-            {
+            { 
               $cond: [
-                {
-                  $regexMatch: {
-                    input: "$brand",
-                    regex: filters.query,
-                    options: "i",
-                  },
-                },
-                15,
-                0,
-              ],
+                { $regexMatch: { input: "$brand", regex: filters.query, options: "i" } }, 
+                15, 
+                0
+              ] 
             },
             // Description match gets lower score
-            {
+            { 
               $cond: [
-                {
-                  $regexMatch: {
-                    input: "$description",
-                    regex: filters.query,
-                    options: "i",
-                  },
-                },
-                5,
-                0,
-              ],
+                { $regexMatch: { input: "$description", regex: filters.query, options: "i" } }, 
+                5, 
+                0
+              ] 
             },
             // Exact match bonus
             {
               $cond: [
-                {
+                { 
                   $or: [
-                    {
-                      $eq: [{ $toLower: "$name" }, filters.query.toLowerCase()],
-                    },
-                    {
-                      $eq: [
-                        { $toLower: "$brand" },
-                        filters.query.toLowerCase(),
-                      ],
-                    },
-                  ],
+                    { $eq: [{ $toLower: "$name" }, filters.query.toLowerCase()] },
+                    { $eq: [{ $toLower: "$brand" }, filters.query.toLowerCase()] }
+                  ]
                 },
                 50,
-                0,
-              ],
-            },
-          ],
-        },
-      },
+                0
+              ]
+            }
+          ]
+        }
+      }
     });
   } else {
     // If no search query, set relevance to 0
     pipeline.push({
       $addFields: {
-        relevanceScore: 0,
-      },
+        relevanceScore: 0
+      }
     });
   }
 
   // Stage 3: Sorting
   const sortStage = {};
-
+  
   switch (filters.sortBy) {
-    case "price-low":
+    case 'price-low':
       sortStage.price = 1;
       sortStage.rating = -1;
       break;
-    case "price-high":
+    case 'price-high':
       sortStage.price = -1;
       sortStage.rating = -1;
       break;
-    case "rating":
+    case 'rating':
       sortStage.rating = -1;
       sortStage.relevanceScore = -1;
       break;
-    case "newest":
+    case 'newest':
       sortStage.createdAt = -1;
       sortStage.relevanceScore = -1;
       break;
-    case "relevance":
+    case 'relevance':
     default:
       if (filters.query && filters.query.length > 0) {
         sortStage.relevanceScore = -1;
@@ -155,17 +154,12 @@ const buildSearchPipeline = (filters) => {
       break;
   }
 
-  // Stock filter
-  if (filters.inStock) {
-    matchStage.stock = { $gt: 0 };
-  }
-
   pipeline.push({ $sort: sortStage });
 
   // Stage 4: Pagination
   const limit = filters.limit || 12;
   const skip = (filters.page - 1) * limit;
-
+  
   if (skip > 0) {
     pipeline.push({ $skip: skip });
   }
@@ -185,8 +179,8 @@ const buildSearchPipeline = (filters) => {
       tags: 1,
       createdAt: 1,
       sellerId: 1,
-      relevanceScore: 1, // Keep for debugging, remove in production
-    },
+      relevanceScore: 1 // Keep for debugging, remove in production
+    }
   });
 
   return pipeline;
