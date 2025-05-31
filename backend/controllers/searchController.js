@@ -13,8 +13,8 @@ const searchProducts = async (req, res) => {
       limit = 12,
       sortBy = 'relevance', // relevance, price-low, price-high, rating, newest
       inStock = false,
-      fuzzy = 0,  
-      minRating = ''  
+      fuzzy = 0,  // ✅ Added fuzzy parameter
+      minRating = ''  // ✅ Added minRating parameter
     } = req.query;
 
     // Convert fuzzy to integer for consistent comparison
@@ -30,37 +30,60 @@ const searchProducts = async (req, res) => {
       limit: parseInt(limit),
       sortBy,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue,  
-      minRating  
+      fuzzy: fuzzyValue,  // ✅ Pass fuzzy parameter to pipeline
+      minRating  // ✅ Pass minRating parameter to pipeline
     });
 
     // Execute the aggregation
-    const results = await Product.aggregate(searchPipeline);
+    let results = await Product.aggregate(searchPipeline);
     
-    // Get total count for pagination (separate query)
+    // ✅ Fallback: If fuzzy search returns no results, try regular regex search
+    let usedFallback = false;
+    if (fuzzyValue === 1 && query.trim() && results.length === 0) {
+      console.log('Fuzzy search returned no results, falling back to regex search');
+      
+      // Build regex search pipeline as fallback
+      const fallbackPipeline = buildSearchPipeline({
+        query: query.trim(),
+        category,
+        minPrice,
+        maxPrice,
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sortBy,
+        inStock: inStock === 'true' || inStock === true,
+        minRating,
+        fuzzy: 0  // Force regex search
+      });
+      
+      results = await Product.aggregate(fallbackPipeline);
+      usedFallback = true;
+    }
+    
+    // Get total count for pagination (use same search type as main results)
     const countPipeline = buildSearchPipeline({
       query: query.trim(),
       category,
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue, 
-      minRating,  
+      fuzzy: usedFallback ? 0 : fuzzyValue,  // ✅ Use fallback mode if applied
+      minRating,
       countOnly: true
     });
     
     const countResult = await Product.aggregate(countPipeline);
     const totalProducts = countResult.length > 0 ? countResult[0].total : 0;
     
-    // Get price range for the filtered results (without pagination)
+    // Get price range for the filtered results (use same search type as main results)
     const priceRangePipeline = buildSearchPipeline({
       query: query.trim(),
       category,
       minPrice,
       maxPrice,
       inStock: inStock === 'true' || inStock === true,
-      fuzzy: fuzzyValue,  
-      minRating, 
+      fuzzy: usedFallback ? 0 : fuzzyValue,  // ✅ Use fallback mode if applied
+      minRating,
       priceRangeOnly: true
     });
     
@@ -87,8 +110,8 @@ const searchProducts = async (req, res) => {
           maxPrice,
           sortBy,
           inStock,
-          fuzzy: fuzzyValue.toString(),  
-          minRating  
+          fuzzy: (usedFallback ? "0" : fuzzyValue.toString()),  // ✅ Show actual search mode used
+          minRating
         },
         meta: {
           minPrice: resultPriceRange.minPrice,
@@ -107,10 +130,10 @@ const searchProducts = async (req, res) => {
   }
 };
 
-// Get search suggestions (autocomplete) - Enhanced with fuzzy support
+// Get search suggestions (autocomplete)
 const getSearchSuggestions = async (req, res) => {
   try {
-    const { query, fuzzy = 0 } = req.query;
+    const { query, fuzzy = 1 } = req.query;
     
     if (!query || query.length < 2) {
       return res.json({
@@ -121,41 +144,129 @@ const getSearchSuggestions = async (req, res) => {
 
     const fuzzyValue = parseInt(fuzzy);
     let suggestionsPipeline;
+    let usedFallback = false;
 
     if (fuzzyValue === 1) {
-      // Use Atlas Search for fuzzy suggestions
+      // Use Atlas Search compound approach for suggestions
       suggestionsPipeline = [
         {
           $search: {
             index: "fuzzySearchForProducts",
-            text: {
-              query: query,
-              path: ["name", "brand"],
-              fuzzy: { maxEdits: 2, prefixLength: 1 }
+            compound: {
+              should: [
+                {
+                  autocomplete: {
+                    query: query,
+                    path: "name",
+                    fuzzy: {
+                      maxEdits: 1,
+                      prefixLength: 1
+                    },
+                    score: { boost: { value: 2 } }
+                  }
+                },
+                {
+                  text: {
+                    query: query,
+                    path: ["brand", "tags"],
+                    fuzzy: {
+                      maxEdits: 2,
+                      prefixLength: 1
+                    },
+                    score: { boost: { value: 1 } }
+                  }
+                }
+              ],
+              minimumShouldMatch: 1
             }
+          }
+        },
+        {
+          $addFields: {
+            searchScore: { $meta: "searchScore" }
           }
         },
         {
           $match: { isActive: true }
         },
         {
-          $group: {
-            _id: null,
-            names: { $addToSet: "$name" },
-            brands: { $addToSet: "$brand" }
+          $project: {
+            name: 1,
+            brand: 1,
+            tags: 1,
+            searchScore: 1
           }
         },
         {
-          $project: {
-            suggestions: {
-              $concatArrays: [
-                { $slice: ["$names", 5] },
-                { $slice: ["$brands", 3] }
-              ]
-            }
-          }
+          $sort: { searchScore: -1 }
+        },
+        {
+          $limit: 20
         }
       ];
+
+      // Execute Atlas Search
+      const searchResults = await Product.aggregate(suggestionsPipeline);
+
+      // Extract unique suggestions
+      const names = [...new Set(searchResults.map(r => r.name))].slice(0, 5);
+      const brands = [...new Set(searchResults.map(r => r.brand))].slice(0, 3);
+      const tags = [...new Set(searchResults.flatMap(r => r.tags || []))].slice(0, 2);
+      const suggestionList = [...names, ...brands, ...tags];
+
+      // Fallback: If Atlas Search returns no suggestions, try regex
+      if (suggestionList.length === 0) {
+        usedFallback = true;
+        
+        // Fallback to regex search
+        const fallbackPipeline = [
+          {
+            $match: {
+              isActive: true,
+              $or: [
+                { name: { $regex: query, $options: 'i' } },
+                { brand: { $regex: query, $options: 'i' } },
+                { tags: { $in: [new RegExp(query, 'i')] } }
+              ]
+            }
+          },
+          {
+            $project: {
+              name: 1,
+              brand: 1,
+              tags: 1
+            }
+          },
+          {
+            $limit: 20
+          }
+        ];
+
+        const fallbackResults = await Product.aggregate(fallbackPipeline);
+
+        // Extract unique suggestions from fallback
+        const fallbackNames = [...new Set(fallbackResults.map(r => r.name))].slice(0, 5);
+        const fallbackBrands = [...new Set(fallbackResults.map(r => r.brand))].slice(0, 3);
+        const fallbackTags = [...new Set(fallbackResults.flatMap(r => r.tags || []))].slice(0, 2);
+        const fallbackList = [...fallbackNames, ...fallbackBrands, ...fallbackTags];
+
+        return res.json({
+          success: true,
+          data: { 
+            suggestions: fallbackList,
+            searchMode: 'regex'
+          }
+        });
+      }
+
+      return res.json({
+        success: true,
+        data: { 
+          suggestions: suggestionList,
+          searchMode: 'atlas'
+        }
+      });
+
     } else {
       // Use regular regex for non-fuzzy suggestions
       suggestionsPipeline = [
@@ -164,37 +275,39 @@ const getSearchSuggestions = async (req, res) => {
             isActive: true,
             $or: [
               { name: { $regex: query, $options: 'i' } },
-              { brand: { $regex: query, $options: 'i' } }
+              { brand: { $regex: query, $options: 'i' } },
+              { tags: { $in: [new RegExp(query, 'i')] } }
             ]
           }
         },
         {
-          $group: {
-            _id: null,
-            names: { $addToSet: "$name" },
-            brands: { $addToSet: "$brand" }
+          $project: {
+            name: 1,
+            brand: 1,
+            tags: 1
           }
         },
         {
-          $project: {
-            suggestions: {
-              $concatArrays: [
-                { $slice: ["$names", 5] },
-                { $slice: ["$brands", 3] }
-              ]
-            }
-          }
+          $limit: 20
         }
       ];
+
+      const regexResults = await Product.aggregate(suggestionsPipeline);
+
+      // Extract unique suggestions
+      const regexNames = [...new Set(regexResults.map(r => r.name))].slice(0, 5);
+      const regexBrands = [...new Set(regexResults.map(r => r.brand))].slice(0, 3);
+      const regexTags = [...new Set(regexResults.flatMap(r => r.tags || []))].slice(0, 2);
+      const suggestionList = [...regexNames, ...regexBrands, ...regexTags];
+
+      return res.json({
+        success: true,
+        data: { 
+          suggestions: suggestionList,
+          searchMode: 'regex'
+        }
+      });
     }
-
-    const suggestions = await Product.aggregate(suggestionsPipeline);
-    const suggestionList = suggestions.length > 0 ? suggestions[0].suggestions : [];
-
-    res.json({
-      success: true,
-      data: { suggestions: suggestionList }
-    });
 
   } catch (error) {
     console.error('Suggestions error:', error);
