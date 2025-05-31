@@ -10,7 +10,7 @@ class ApiService {
     // For iOS simulator, use localhost
     // For real devices, use your machine's IP address or hosted backend URL
     if (Platform.isAndroid) {
-      return 'http://192.168.0.123:3000/api';     // Rijhan : 192.168.0.123  |  Diksha : 192.168.0.101
+      return 'http://192.168.0.101:3000/api';     // Rijhan : 192.168.0.123  |  Diksha : 192.168.0.101
     }
     return 'http://localhost:3000/api';
   }
