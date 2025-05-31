@@ -13,7 +13,7 @@ const searchProducts = async (req, res) => {
       limit = 12,
       sortBy = 'relevance', // relevance, price-low, price-high, rating, newest
       inStock = false,
-      fuzzy = 0,  // ✅ Added fuzzy parameter
+      fuzzy = 1,  // ✅ Added fuzzy parameter
       minRating = ''  // ✅ Added minRating parameter
     } = req.query;
 

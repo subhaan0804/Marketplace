@@ -1,0 +1,624 @@
+{
+    "success": true,
+    "data": {
+        "products": [
+            {
+                "_id": "683a28058a72f685770c946d",
+                "name": "iPhone 15 Pro (128GB)",
+                "description": "Premium iPhone with A17 Pro chip, Pro camera system, Dynamic Island, and a vibrant Super Retina XDR display in a more compact size. Users love the performance and camera, though some find the battery life slightly less than the Pro Max.",
+                "price": 109900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15pro-1.jpg",
+                    "iphone15pro-2.jpg"
+                ],
+                "rating": 4.6,
+                "stock": 15,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c946f",
+                "name": "iPhone 15 Plus (128GB)",
+                "description": "Larger version of the iPhone 15 with A16 Bionic chip, Dynamic Island, and a 48MP Main camera, offering extended battery life. Appreciated for its big screen and battery, but some find it less 'Pro' despite the size.",
+                "price": 79900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15plus-1.jpg",
+                    "iphone15plus-2.jpg"
+                ],
+                "rating": 4.3,
+                "stock": 20,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "large display"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c9472",
+                "name": "iPhone 14 (128GB)",
+                "description": "Solid choice for a general-purpose iPhone, with A15 Bionic chip and improved camera over iPhone 13. Good all-rounder, but lacks Dynamic Island and the more advanced camera features of Pro models.",
+                "price": 59900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14-1.jpg",
+                    "iphone14-2.jpg"
+                ],
+                "rating": 4.2,
+                "stock": 35,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c9473",
+                "name": "iPhone 14 Plus (128GB)",
+                "description": "Larger version of the iPhone 14, providing a bigger display and better battery life. Popular for its large screen for media consumption, but still has the older notch design.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14plus-1.jpg",
+                    "iphone14plus-2.jpg"
+                ],
+                "rating": 4.1,
+                "stock": 25,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "large battery"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c9474",
+                "name": "iPhone 13 (128GB)",
+                "description": "Still a very capable iPhone with the A15 Bionic chip and a dual-camera system. Offers great performance and camera for its price. Some users might find the screen refresh rate a bit low compared to newer models.",
+                "price": 49900,
+                "category": "Electronics",
+                "images": [
+                    "iphone13-1.jpg",
+                    "iphone13-2.jpg"
+                ],
+                "rating": 4,
+                "stock": 40,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "older generation"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683b20ed6528394ee414b687",
+                "name": "iPhone 12 (256GB)",
+                "description": "Features the A14 Bionic chip and 5G capability, offering a significant upgrade in speed and network connectivity over older iPhones. It's a cost-effective option for getting 5G, but the battery life is not as strong as newer models and camera features are less advanced.",
+                "price": 49900,
+                "category": "Electronics",
+                "images": [
+                    "iphone12-256gb-1.jpg",
+                    "iphone12-256gb-2.jpg"
+                ],
+                "rating": 3.8,
+                "stock": 10,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "storage",
+                    "budget-friendly"
+                ],
+                "sellerId": "60c72b2f9c1d440000000055",
+                "createdAt": "2025-05-31T15:31:57.451Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c9475",
+                "name": "iPhone SE (3rd Gen, 64GB)",
+                "description": "Apple's most affordable iPhone, featuring the A15 Bionic chip, 5G connectivity, and a classic home button design. Great for those who prefer a compact phone and Touch ID, but the small screen and dated design are drawbacks for many.",
+                "price": 43900,
+                "category": "Electronics",
+                "images": [
+                    "iphonese-3rdgen-1.jpg",
+                    "iphonese-3rdgen-2.jpg"
+                ],
+                "rating": 3.5,
+                "stock": 50,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "affordable",
+                    "compact",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.162Z",
+                "relevanceScore": 25
+            },
+            {
+                "_id": "683a28058a72f685770c946c",
+                "name": "iPhone 15 Pro Max (256GB)",
+                "description": "Apple's top-tier flagship with A17 Pro chip, Dynamic Island, Pro camera system, and a large Super Retina XDR display. Praised for its exceptional camera and battery life, but its high price can be a deterrent for some.",
+                "price": 134900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15promax-1.jpg",
+                    "iphone15promax-2.jpg"
+                ],
+                "rating": 4.8,
+                "stock": 10,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G",
+                    "premium"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.157Z",
+                "relevanceScore": 20
+            },
+            {
+                "_id": "683a28058a72f685770c9470",
+                "name": "iPhone 14 Pro Max (128GB)",
+                "description": "Previous generation flagship with A16 Bionic chip, Dynamic Island, and an impressive camera system. Still a very capable phone with excellent features, though newer models have marginal improvements. Some users find it bulky.",
+                "price": 134900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14promax-1.jpg",
+                    "iphone14promax-2.jpg"
+                ],
+                "rating": 4.7,
+                "stock": 8,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 20
+            },
+            {
+                "_id": "683a28058a72f685770c9471",
+                "name": "iPhone 14 Pro (128GB)",
+                "description": "Compact pro model with A16 Bionic chip, Dynamic Island, and advanced camera. Offers most of the Pro Max features in a handier size. Great performance, but the battery life is not as extensive as the larger model.",
+                "price": 119900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14pro-1.jpg",
+                    "iphone14pro-2.jpg"
+                ],
+                "rating": 4.5,
+                "stock": 12,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 20
+            },
+            {
+                "_id": "683a28058a72f685770c946e",
+                "name": "iPhone 15 (128GB)",
+                "description": "Features the A16 Bionic chip, Dynamic Island, and a new 48MP Main camera. Offers significant upgrades over previous non-Pro models, providing a great balance of features and price. Some users wish for a higher refresh rate display.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15-1.jpg",
+                    "iphone15-2.jpg"
+                ],
+                "rating": 4.4,
+                "stock": 30,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "value for money"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 20
+            },
+            {
+                "_id": "683b20ed6528394ee414b685",
+                "name": "iPhone 14 (256GB)",
+                "description": "A popular choice featuring the A15 Bionic chip, a dual-camera system with Photonic Engine, and Crash Detection. Offers good performance and camera capabilities for daily use. While a solid device, it lacks the Dynamic Island and ProMotion display of the higher-end models.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14-256gb-1.jpg",
+                    "iphone14-256gb-2.jpg"
+                ],
+                "rating": 4.3,
+                "stock": 20,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "storage",
+                    "mid-range"
+                ],
+                "sellerId": "60c72b2f9c1d440000000053",
+                "createdAt": "2025-05-31T15:31:57.448Z",
+                "relevanceScore": 20
+            }
+        ],
+        "pagination": {
+            "currentPage": 1,
+            "totalPages": 2,
+            "totalProducts": 13,
+            "hasNextPage": true,
+            "hasPrevPage": false
+        },
+        "filters": {
+            "query": "iPhone",
+            "category": "",
+            "minPrice": "",
+            "maxPrice": "",
+            "sortBy": "relevance",
+            "inStock": false,
+            "fuzzy": "0",
+            "minRating": ""
+        },
+        "meta": {
+            "minPrice": 43900,
+            "maxPrice": 134900
+        }
+    }
+}
+
+
+{
+    "success": true,
+    "data": {
+        "products": [
+            {
+                "_id": "683b20ed6528394ee414b687",
+                "name": "iPhone 12 (256GB)",
+                "description": "Features the A14 Bionic chip and 5G capability, offering a significant upgrade in speed and network connectivity over older iPhones. It's a cost-effective option for getting 5G, but the battery life is not as strong as newer models and camera features are less advanced.",
+                "price": 49900,
+                "category": "Electronics",
+                "images": [
+                    "iphone12-256gb-1.jpg",
+                    "iphone12-256gb-2.jpg"
+                ],
+                "rating": 3.8,
+                "stock": 10,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "storage",
+                    "budget-friendly"
+                ],
+                "sellerId": "60c72b2f9c1d440000000055",
+                "createdAt": "2025-05-31T15:31:57.451Z",
+                "relevanceScore": 9.440434455871582
+            },
+            {
+                "_id": "683b20ed6528394ee414b685",
+                "name": "iPhone 14 (256GB)",
+                "description": "A popular choice featuring the A15 Bionic chip, a dual-camera system with Photonic Engine, and Crash Detection. Offers good performance and camera capabilities for daily use. While a solid device, it lacks the Dynamic Island and ProMotion display of the higher-end models.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14-256gb-1.jpg",
+                    "iphone14-256gb-2.jpg"
+                ],
+                "rating": 4.3,
+                "stock": 20,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "storage",
+                    "mid-range"
+                ],
+                "sellerId": "60c72b2f9c1d440000000053",
+                "createdAt": "2025-05-31T15:31:57.448Z",
+                "relevanceScore": 8.78088665008545
+            },
+            {
+                "_id": "683b20ed6528394ee414b686",
+                "name": "iPhone 13 (256GB)",
+                "description": "Equipped with the powerful A15 Bionic chip, a cinematic mode for videos, and a durable Ceramic Shield front cover. Still offers excellent speed and camera performance for its generation. Some users might find the notch design a bit dated compared to newer models.",
+                "price": 59900,
+                "category": "Electronics",
+                "images": [
+                    "iphone13-256gb-1.jpg",
+                    "iphone13-256gb-2.jpg"
+                ],
+                "rating": 4.1,
+                "stock": 15,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "storage",
+                    "older model"
+                ],
+                "sellerId": "60c72b2f9c1d440000000054",
+                "createdAt": "2025-05-31T15:31:57.451Z",
+                "relevanceScore": 8.78088665008545
+            },
+            {
+                "_id": "683a28058a72f685770c946f",
+                "name": "iPhone 15 Plus (128GB)",
+                "description": "Larger version of the iPhone 15 with A16 Bionic chip, Dynamic Island, and a 48MP Main camera, offering extended battery life. Appreciated for its big screen and battery, but some find it less 'Pro' despite the size.",
+                "price": 79900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15plus-1.jpg",
+                    "iphone15plus-2.jpg"
+                ],
+                "rating": 4.3,
+                "stock": 20,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "large display"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 7.104170322418213
+            },
+            {
+                "_id": "683a28058a72f685770c9472",
+                "name": "iPhone 14 (128GB)",
+                "description": "Solid choice for a general-purpose iPhone, with A15 Bionic chip and improved camera over iPhone 13. Good all-rounder, but lacks Dynamic Island and the more advanced camera features of Pro models.",
+                "price": 59900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14-1.jpg",
+                    "iphone14-2.jpg"
+                ],
+                "rating": 4.2,
+                "stock": 35,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 7.06403923034668
+            },
+            {
+                "_id": "683a28058a72f685770c946c",
+                "name": "iPhone 15 Pro Max (256GB)",
+                "description": "Apple's top-tier flagship with A17 Pro chip, Dynamic Island, Pro camera system, and a large Super Retina XDR display. Praised for its exceptional camera and battery life, but its high price can be a deterrent for some.",
+                "price": 134900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15promax-1.jpg",
+                    "iphone15promax-2.jpg"
+                ],
+                "rating": 4.8,
+                "stock": 10,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G",
+                    "premium"
+                ],
+                "sellerId": "60c72b2f9c1d440000000050",
+                "createdAt": "2025-05-30T21:49:57.157Z",
+                "relevanceScore": 6.83786153793335
+            },
+            {
+                "_id": "683a28058a72f685770c9473",
+                "name": "iPhone 14 Plus (128GB)",
+                "description": "Larger version of the iPhone 14, providing a bigger display and better battery life. Popular for its large screen for media consumption, but still has the older notch design.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14plus-1.jpg",
+                    "iphone14plus-2.jpg"
+                ],
+                "rating": 4.1,
+                "stock": 25,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "large battery"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 6.612853050231934
+            },
+            {
+                "_id": "683a28058a72f685770c946d",
+                "name": "iPhone 15 Pro (128GB)",
+                "description": "Premium iPhone with A17 Pro chip, Pro camera system, Dynamic Island, and a vibrant Super Retina XDR display in a more compact size. Users love the performance and camera, though some find the battery life slightly less than the Pro Max.",
+                "price": 109900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15pro-1.jpg",
+                    "iphone15pro-2.jpg"
+                ],
+                "rating": 4.6,
+                "stock": 15,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 5.739261150360107
+            },
+            {
+                "_id": "683a28058a72f685770c9474",
+                "name": "iPhone 13 (128GB)",
+                "description": "Still a very capable iPhone with the A15 Bionic chip and a dual-camera system. Offers great performance and camera for its price. Some users might find the screen refresh rate a bit low compared to newer models.",
+                "price": 49900,
+                "category": "Electronics",
+                "images": [
+                    "iphone13-1.jpg",
+                    "iphone13-2.jpg"
+                ],
+                "rating": 4,
+                "stock": 40,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "older generation"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 5.697203636169434
+            },
+            {
+                "_id": "683a28058a72f685770c9470",
+                "name": "iPhone 14 Pro Max (128GB)",
+                "description": "Previous generation flagship with A16 Bionic chip, Dynamic Island, and an impressive camera system. Still a very capable phone with excellent features, though newer models have marginal improvements. Some users find it bulky.",
+                "price": 134900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14promax-1.jpg",
+                    "iphone14promax-2.jpg"
+                ],
+                "rating": 4.7,
+                "stock": 8,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000051",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 4.903805255889893
+            },
+            {
+                "_id": "683a28058a72f685770c9471",
+                "name": "iPhone 14 Pro (128GB)",
+                "description": "Compact pro model with A16 Bionic chip, Dynamic Island, and advanced camera. Offers most of the Pro Max features in a handier size. Great performance, but the battery life is not as extensive as the larger model.",
+                "price": 119900,
+                "category": "Electronics",
+                "images": [
+                    "iphone14pro-1.jpg",
+                    "iphone14pro-2.jpg"
+                ],
+                "rating": 4.5,
+                "stock": 12,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "flagship",
+                    "5G"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.161Z",
+                "relevanceScore": 4.903805255889893
+            },
+            {
+                "_id": "683a28058a72f685770c946e",
+                "name": "iPhone 15 (128GB)",
+                "description": "Features the A16 Bionic chip, Dynamic Island, and a new 48MP Main camera. Offers significant upgrades over previous non-Pro models, providing a great balance of features and price. Some users wish for a higher refresh rate display.",
+                "price": 69900,
+                "category": "Electronics",
+                "images": [
+                    "iphone15-1.jpg",
+                    "iphone15-2.jpg"
+                ],
+                "rating": 4.4,
+                "stock": 30,
+                "brand": "Apple",
+                "tags": [
+                    "smartphone",
+                    "iPhone",
+                    "5G",
+                    "value for money"
+                ],
+                "sellerId": "60c72b2f9c1d440000000052",
+                "createdAt": "2025-05-30T21:49:57.160Z",
+                "relevanceScore": 4.780886650085449
+            }
+        ],
+        "pagination": {
+            "currentPage": 1,
+            "totalPages": 2,
+            "totalProducts": 23,
+            "hasNextPage": true,
+            "hasPrevPage": false
+        },
+        "filters": {
+            "query": "iPhone 15 256GB",
+            "category": "",
+            "minPrice": "",
+            "maxPrice": "",
+            "sortBy": "relevance",
+            "inStock": false,
+            "fuzzy": "1",
+            "minRating": ""
+        },
+        "meta": {
+            "minPrice": 95,
+            "maxPrice": 134900
+        }
+    }
+}
+
+When  I search for justt 'iPhone', it gives me the list of the products, but when I search for the 'iPhone 15 256GB', it gives me the iphone 12 first, why this  so ? and why iphone 15 pro max 15 256GB is below, even though it should be on the top, 
+is there any other algo to solve this issue ?
+I have also attached the search pipeline, analyze the pipeline
+
+can I break the each word and search individually, is there any algo like that for more efficient search
+
+Give all the approach, which can be used here, list all the possible solutions, dont make any changes in the code for now

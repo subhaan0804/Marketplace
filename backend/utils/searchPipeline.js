@@ -1,42 +1,78 @@
 const buildSearchPipeline = (filters) => {
   const pipeline = [];
 
-  // 1. Search Logic: Atlas Search for fuzzy=1, Regex for fuzzy=0
+  // Helper function to tokenize query
+  const tokenizeQuery = (query) => {
+    // Split by spaces and common delimiters, filter out empty strings
+    return query
+      .split(/[\s,\-+]+/)
+      .filter(term => term.length > 0)
+      .map(term => term.toLowerCase());
+  };
+
+  // Helper function to escape regex special characters
+  const escapeRegex = (str) => {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  };
+
+  // 1. Search Logic
   if (filters.query && filters.query.length > 0) {
+    const queryTerms = tokenizeQuery(filters.query);
+    console.log(queryTerms)
     if (filters.fuzzy === 1) {
-      // Use Atlas Search with hybrid autocomplete + text approach
+      // Atlas Search with multi-term handling
       const searchStage = {
         $search: {
-          index: "fuzzySearchForProducts", // ✅ Use the name of your Atlas Search index here
+          index: "fuzzySearchForProducts",
           compound: {
-            should: [
-              {
-                autocomplete: {
-                  query: filters.query,
-                  path: "name",
-                  fuzzy: {
-                    maxEdits: 1,
-                    prefixLength: 1
-                  },
-                  score: { boost: { value: 2 } } 
-                }
-              },
-              {
-                text: {
-                  query: filters.query,
-                  path: ["brand", "description", "tags"],
-                  fuzzy: {
-                    maxEdits: 2,
-                    prefixLength: 1
-                  },
-                  score: { boost: { value: 1 } } 
-                }
-              }
-            ],
-            minimumShouldMatch: 1 
+            must: [], // Terms that MUST match for better relevance
+            should: [], // Terms that SHOULD match for additional scoring
           }
         }
       };
+
+      // For each term, add both must and should clauses
+      queryTerms.forEach((term, index) => {
+        // Add to "should" for flexible matching
+        searchStage.$search.compound.should.push({
+          text: {
+            query: term,
+            path: ["name", "brand", "description", "tags"],
+            fuzzy: {
+              maxEdits: 1,
+              prefixLength: 1
+            },
+            score: { boost: { value: 10 - index } } // First terms more important
+          }
+        });
+
+        // For critical terms (like model numbers), add stricter matching
+        if (term.match(/^\d+/) || term.length <= 3) { // Numbers or short terms
+          searchStage.$search.compound.must.push({
+            text: {
+              query: term,
+              path: ["name", "description", "tags"],
+              fuzzy: {
+                maxEdits: 1 // Exact match for numbers
+              }
+            }
+          });
+        }
+      });
+
+      // Add autocomplete for the full query as a "should" for exact matches
+      searchStage.$search.compound.should.push({
+        autocomplete: {
+          query: filters.query,
+          path: "name",
+          fuzzy: {
+            maxEdits: 1,
+            prefixLength: 2
+          },
+          score: { boost: { value: 20 } } // High boost for full query match
+        }
+      });
+
       pipeline.push(searchStage);
 
       // Add Atlas Search score
@@ -45,70 +81,188 @@ const buildSearchPipeline = (filters) => {
           relevanceScore: { $meta: "searchScore" }
         }
       });
-    } else {
-      // Use regular regex search for fuzzy=0
-      // This allows partial matching like "lap" finding "laptop"
-      const regexMatchStage = {
-        isActive: true,
-        $or: [
-          { name: { $regex: filters.query, $options: 'i' } },
-          { description: { $regex: filters.query, $options: 'i' } },
-          { brand: { $regex: filters.query, $options: 'i' } },
-          { tags: { $in: [new RegExp(filters.query, 'i')] } }
-        ]
-      };
-      pipeline.push({ $match: regexMatchStage });
 
-      // Add manual relevance scoring for regex search
+    } else {
+      // Regex search with multi-term handling
+      const regexTerms = queryTerms.map(term => escapeRegex(term));
+      
+      // Build conditions for each term
+      const termConditions = regexTerms.map(term => ({
+        $or: [
+          { name: { $regex: term, $options: 'i' } },
+          { description: { $regex: term, $options: 'i' } },
+          { brand: { $regex: term, $options: 'i' } },
+          { tags: { $in: [new RegExp(term, 'i')] } }
+        ]
+      }));
+
+      // Match products that contain ALL terms (AND condition)
+      pipeline.push({
+        $match: {
+          isActive: true,
+          $and: termConditions
+        }
+      });
+
+      // Advanced relevance scoring for multi-term queries
       pipeline.push({
         $addFields: {
           relevanceScore: {
             $add: [
+              // Base score for matching all terms
+              100,
+              
+              // Bonus for terms appearing in name (most important)
               {
-                $cond: [
-                  { $regexMatch: { input: "$name", regex: filters.query, options: "i" } },
-                  20,
-                  0
+                $multiply: [
+                  30,
+                  {
+                    $size: {
+                      $filter: {
+                        input: regexTerms,
+                        as: "term",
+                        cond: {
+                          $regexMatch: {
+                            input: { $toLower: "$name" },
+                            regex: "$$term",
+                            options: "i"
+                          }
+                        }
+                      }
+                    }
+                  }
                 ]
               },
-              {
-                $cond: [
-                  { $regexMatch: { input: "$brand", regex: filters.query, options: "i" } },
-                  15,
-                  0
-                ]
-              },
-              {
-                $cond: [
-                  { $regexMatch: { input: "$description", regex: filters.query, options: "i" } },
-                  5,
-                  0
-                ]
-              },
+              
+              // Bonus for exact phrase match in name
               {
                 $cond: [
                   {
-                    $or: [
-                      { $eq: [{ $toLower: "$name" }, filters.query.toLowerCase()] },
-                      { $eq: [{ $toLower: "$brand" }, filters.query.toLowerCase()] }
-                    ]
+                    $regexMatch: {
+                      input: { $toLower: "$name" },
+                      regex: filters.query.toLowerCase().replace(/\s+/g, '.*'),
+                      options: "i"
+                    }
                   },
                   50,
                   0
+                ]
+              },
+              
+              // Bonus for terms in brand
+              {
+                $multiply: [
+                  50,
+                  {
+                    $size: {
+                      $filter: {
+                        input: regexTerms,
+                        as: "term",
+                        cond: {
+                          $regexMatch: {
+                            input: { $toLower: "$brand" },
+                            regex: "$$term",
+                            options: "i"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              
+              // Bonus for terms in description
+              {
+                $multiply: [
+                  5,
+                  {
+                    $size: {
+                      $filter: {
+                        input: regexTerms,
+                        as: "term",
+                        cond: {
+                          $regexMatch: {
+                            input: { $toLower: "$description" },
+                            regex: "$$term",
+                            options: "i"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              
+              // Penalty for extra unmatched content in name (prefer exact matches)
+              {
+                $multiply: [
+                  -2,
+                  {
+                    $subtract: [
+                      { $strLenCP: "$name" },
+                      { $strLenCP: filters.query }
+                    ]
+                  }
                 ]
               }
             ]
           }
         }
       });
+
+      // Optional: Add a second stage to include partial matches with lower scores
+      if (filters.includePartialMatches) {
+        // First, store the full matches
+        pipeline.push({
+          $unionWith: {
+            coll: "products",
+            pipeline: [
+              {
+                $match: {
+                  isActive: true,
+                  $or: termConditions
+                }
+              },
+              {
+                $addFields: {
+                  matchedTerms: {
+                    $size: {
+                      $filter: {
+                        input: termConditions,
+                        as: "condition",
+                        cond: "$$condition"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                $match: {
+                  matchedTerms: { $lt: queryTerms.length } // Partial matches only
+                }
+              },
+              {
+                $addFields: {
+                  relevanceScore: {
+                    $multiply: [
+                      10, // Base score for partial matches
+                      {
+                        $divide: ["$matchedTerms", queryTerms.length]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        });
+      }
     }
   }
 
-  // 2. Additional Filters (only for non-regex search or when no query)
+  // 2. Additional Filters
   const matchStage = {};
   
-  // For Atlas Search (fuzzy=1), we need a separate match stage for additional filters
-  // For regex search (fuzzy=0), we already included isActive in the regex match above
   if (filters.fuzzy === 1 || !filters.query) {
     matchStage.isActive = true;
   }
@@ -131,7 +285,6 @@ const buildSearchPipeline = (filters) => {
     matchStage.rating = { $gte: Number(filters.minRating) };
   }
 
-  // Only add match stage if we have filters to apply
   if (Object.keys(matchStage).length > 0) {
     pipeline.push({ $match: matchStage });
   }
@@ -185,8 +338,8 @@ const buildSearchPipeline = (filters) => {
     default:
       if (filters.query) {
         sortStage.relevanceScore = -1;
-        sortStage.rating = -1;
-        sortStage.createdAt = -1;
+        sortStage.rating = -1; // Secondary sort by rating
+        sortStage.createdAt = -1; // Tertiary sort by date
       } else {
         sortStage.rating = -1;
         sortStage.createdAt = -1;
@@ -216,13 +369,51 @@ const buildSearchPipeline = (filters) => {
       tags: 1,
       createdAt: 1,
       sellerId: 1,
-      relevanceScore: 1 // keep only if you want debug
+      relevanceScore: 1
     }
   });
 
   return pipeline;
 };
 
+// Additional helper function for creating search index (Atlas Search)
+const createSearchIndex = {
+  name: "fuzzySearchForProducts",
+  definition: {
+    mappings: {
+      dynamic: false,
+      fields: {
+        name: [
+          {
+            type: "string",
+            analyzer: "lucene.standard"
+          },
+          {
+            type: "autocomplete",
+            analyzer: "lucene.standard",
+            tokenization: "edgeGram",
+            minGrams: 2,
+            maxGrams: 15
+          }
+        ],
+        brand: {
+          type: "string",
+          analyzer: "lucene.standard"
+        },
+        description: {
+          type: "string",
+          analyzer: "lucene.standard"
+        },
+        tags: {
+          type: "string",
+          analyzer: "lucene.standard"
+        }
+      }
+    }
+  }
+};
+
 module.exports = {
-  buildSearchPipeline
+  buildSearchPipeline,
+  createSearchIndex
 };
