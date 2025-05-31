@@ -214,7 +214,7 @@ class SearchResultsWidget extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       const Spacer(),
-
+                      const Spacer(),
                       // Rating and price row
                       Row(
                         children: [

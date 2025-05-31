@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
 import 'dart:async';
-import 'auth_service.dart';
 import 'product.dart';
 import 'search_service.dart';
 
@@ -36,9 +34,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   int _currentPage = 1;
   bool _hasMoreResults = false;
   Timer? _debounceTimer;
-  String _currentSearchQuery = '';
-  String _lastSuggestionQuery = '';
+  String _currentSearchQuery = '';  String _lastSuggestionQuery = '';
   int _selectedSuggestionIndex = -1;
+  
+  // Dynamic categories from backend
+  List<Map<String, dynamic>> _categories = [];
+  bool _isLoadingCategories = false;
   
   @override
   void initState() {
@@ -54,13 +55,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       parent: _animationController,
       curve: Curves.easeInOut,
     ));
-    _animationController.forward();
-
-    // Listen to search input changes for suggestions only
+    _animationController.forward();    // Listen to search input changes for suggestions only
     _searchController.addListener(_onSearchTextChanged);
     
     // Listen to focus changes
     _searchFocusNode.addListener(_onFocusChanged);
+    
+    // Load categories from backend
+    _loadCategories();
   }
 
   @override
@@ -430,8 +432,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       } else if (event.logicalKey == LogicalKeyboardKey.enter) {
         if (_selectedSuggestionIndex >= 0) {
           _selectSuggestion(_searchSuggestions[_selectedSuggestionIndex]);
-        } else {
-          _performExplicitSearch();
+        } else {        _performExplicitSearch();
         }
       } else if (event.logicalKey == LogicalKeyboardKey.escape) {
         _removeOverlay();
@@ -443,37 +444,168 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     }
   }
 
-  // Updated categories data with only the 4 requested categories
-  final List<Map<String, dynamic>> _categories = [
-    {
-      'name': 'All Categories',
-      'icon': Icons.apps_rounded,
-      'gradient': [const Color(0xFF667eea), const Color(0xFF764ba2)],
-      'description': 'Browse everything',
-      'itemCount': '1000+',
-    },
-    {
-      'name': 'Electronics',
-      'icon': Icons.devices_rounded,
-      'gradient': [const Color(0xFF4facfe), const Color(0xFF00f2fe)],
-      'description': 'Latest tech',
-      'itemCount': '250+',
-    },
-    {
-      'name': 'Health & Beauty',
-      'icon': Icons.favorite_rounded,
-      'gradient': [const Color(0xFFa8edea), const Color(0xFFfed6e3)],
-      'description': 'Wellness care',
-      'itemCount': '200+',
-    },
-    {
-      'name': 'Books',
-      'icon': Icons.menu_book_rounded,
-      'gradient': [const Color(0xFF4ecdc4), const Color(0xFF44a08d)],
-      'description': 'Knowledge hub',
-      'itemCount': '500+',
-    },
-  ];
+  // Load categories from backend
+  Future<void> _loadCategories() async {
+    setState(() {
+      _isLoadingCategories = true;
+    });
+
+    try {
+      print('🔄 Loading categories from backend...');
+      final backendCategories = await SearchService.getCategories();
+      print('✅ Backend categories loaded: $backendCategories');
+      
+      // Create category map with icons and styling
+      const Map<String, IconData> categoryIcons = {
+        'Electronics': Icons.devices_rounded,
+        'Clothing': Icons.checkroom_rounded,
+        'Books': Icons.menu_book_rounded,
+        'Home': Icons.home_rounded,
+        'Sports': Icons.sports_rounded,
+        'Beauty': Icons.favorite_rounded,
+        'Food': Icons.restaurant_rounded,
+        'Other': Icons.category_rounded,
+        'Furniture': Icons.chair_rounded,
+      };
+
+      const Map<String, List<Color>> categoryGradients = {
+        'Electronics': [Color(0xFF4facfe), Color(0xFF00f2fe)],
+        'Clothing': [Color(0xFFfa709a), Color(0xFFfee140)],
+        'Books': [Color(0xFF4ecdc4), Color(0xFF44a08d)],
+        'Home': [Color(0xFFffecd2), Color(0xFFfcb69f)],
+        'Sports': [Color(0xFF667eea), Color(0xFF764ba2)],
+        'Beauty': [Color(0xFFa8edea), Color(0xFFfed6e3)],
+        'Food': [Color(0xFFfbc2eb), Color(0xFFa6c1ee)],
+        'Other': [Color(0xFFd299c2), Color(0xFFfef9d7)],
+        'Furniture': [Color(0xFF89f7fe), Color(0xFF66a6ff)],
+      };
+
+      final List<Map<String, dynamic>> categories = [
+        {
+          'name': 'All Categories',
+          'icon': Icons.apps_rounded,
+          'gradient': [const Color(0xFF667eea), const Color(0xFF764ba2)],
+          'description': 'Browse everything',
+          'itemCount': '1000+',
+        },
+      ];
+
+      // Add backend categories with styling
+      for (String category in backendCategories) {
+        categories.add({
+          'name': category,
+          'icon': categoryIcons[category] ?? Icons.category_rounded,
+          'gradient': categoryGradients[category] ?? [const Color(0xFF667eea), const Color(0xFF764ba2)],
+          'description': _getCategoryDescription(category),
+          'itemCount': '${_getEstimatedItemCount(category)}+',
+        });
+      }
+
+      setState(() {
+        _categories = categories;
+        _isLoadingCategories = false;
+      });
+    } catch (e) {
+      print('Error loading categories: $e');
+      setState(() {
+        _isLoadingCategories = false;
+        // Fallback to default categories if backend fails
+        _categories = [
+          {
+            'name': 'All Categories',
+            'icon': Icons.apps_rounded,
+            'gradient': [const Color(0xFF667eea), const Color(0xFF764ba2)],
+            'description': 'Browse everything',
+            'itemCount': '1000+',
+          },
+          {
+            'name': 'Electronics',
+            'icon': Icons.devices_rounded,
+            'gradient': [const Color(0xFF4facfe), const Color(0xFF00f2fe)],
+            'description': 'Latest tech',
+            'itemCount': '250+',
+          },
+          {
+            'name': 'Books',
+            'icon': Icons.menu_book_rounded,
+            'gradient': [const Color(0xFF4ecdc4), const Color(0xFF44a08d)],
+            'description': 'Knowledge hub',
+            'itemCount': '500+',
+          },
+        ];
+      });
+    }
+  }
+
+  String _getCategoryDescription(String category) {
+    switch (category) {
+      case 'Electronics': return 'Latest tech';
+      case 'Clothing': return 'Fashion styles';
+      case 'Books': return 'Knowledge hub';
+      case 'Home': return 'Home essentials';
+      case 'Sports': return 'Active lifestyle';
+      case 'Beauty': return 'Wellness care';
+      case 'Food': return 'Fresh & tasty';
+      case 'Furniture': return 'Home comfort';
+      default: return 'Quality products';
+    }
+  }
+
+  int _getEstimatedItemCount(String category) {
+    switch (category) {
+      case 'Electronics': return 250;
+      case 'Clothing': return 300;
+      case 'Books': return 500;
+      case 'Home': return 150;
+      case 'Sports': return 180;
+      case 'Beauty': return 200;
+      case 'Food': return 120;
+      case 'Furniture': return 80;
+      default: return 100;
+    }
+  }
+
+  // Perform category-specific search when category is clicked
+  Future<void> _performCategorySearch(String categoryName) async {
+    setState(() {
+      _selectedCategory = categoryName;
+      _isSearching = true;
+      _showSearchResults = true;
+      _searchResults.clear();
+      _currentPage = 1;
+      _currentSearchQuery = categoryName == 'All Categories' ? '' : categoryName;
+    });
+
+    _searchController.clear();
+    _removeOverlay();
+
+    try {
+      final response = await SearchService.searchProducts(
+        query: '',
+        category: categoryName == 'All Categories' ? '' : categoryName,
+        page: 1,
+        limit: 12,
+        sortBy: 'relevance',
+        fuzzy: 1,
+      );
+
+      setState(() {
+        _searchResults = response.products;
+        _hasMoreResults = response.pagination.hasNextPage;
+        _currentPage = response.pagination.currentPage;
+        _isSearching = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isSearching = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error searching products: $e')),
+        );
+      }
+    }
+  }
 
   // Sample promotional images data
   final List<Map<String, String>> _promotionalImages = [
@@ -508,18 +640,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         return Transform.translate(
           offset: Offset(0, 50 * (1 - _fadeAnimation.value)),
           child: Opacity(
-            opacity: _fadeAnimation.value,
-            child: GestureDetector(
+            opacity: _fadeAnimation.value,            child: GestureDetector(
               onTap: () {
-                setState(() {
-                  _selectedCategory = category['name'];
-                });
                 HapticFeedback.lightImpact();
-                
-                // If there's an active search, re-search with new category
-                if (_currentSearchQuery.isNotEmpty) {
-                  _performSearch(_currentSearchQuery);
-                }
+                _performCategorySearch(category['name']);
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -554,19 +678,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       : null,
                 ),
                 child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
+                  color: Colors.transparent,                  child: InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () {
-                      setState(() {
-                        _selectedCategory = category['name'];
-                      });
                       HapticFeedback.lightImpact();
-                      
-                      // If there's an active search, re-search with new category
-                      if (_currentSearchQuery.isNotEmpty) {
-                        _performSearch(_currentSearchQuery);
-                      }
+                      _performCategorySearch(category['name']);
                     },
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -763,10 +879,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+              const SizedBox(width: 12),              Expanded(
                 child: Text(
-                  'Search Results for "$_currentSearchQuery"',
+                  _currentSearchQuery.isNotEmpty
+                      ? 'Search Results for "$_currentSearchQuery"'
+                      : _selectedCategory != 'All Categories'
+                          ? '$_selectedCategory Products'
+                          : 'All Products',
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -987,56 +1106,53 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         ],
                       ),
                     ),
-                  ),
-
-                  // Product details with fixed height and overflow handling
+                  ),                  // Product details with fixed height and overflow handling
                   SizedBox(
                     height: contentHeight,
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Product name with flexible height
-                          Flexible(
-                            flex: 3,
-                            child: Text(
-                              product.name,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF002642),
-                                height: 1.2,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                          // Top section - Product name and brand
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Product name with flexible height
+                                Text(
+                                  product.name,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF002642),
+                                    height: 1.2,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                
+                                // Small spacing
+                                const SizedBox(height: 2),
+
+                                // Brand with flexible height
+                                if (product.brand.isNotEmpty)
+                                  Text(
+                                    product.brand,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey.shade600,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
                             ),
                           ),
                           
-                          // Small spacing
-                          const SizedBox(height: 2),
-
-                          // Brand with flexible height
-                          if (product.brand.isNotEmpty)
-                            Flexible(
-                              flex: 1,
-                              child: Text(
-                                product.brand,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey.shade600,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          
-                          // Spacer to push rating and price to bottom
-                          const Spacer(),
-
-                          // Rating and price row with fixed height
+                          // Bottom section - Rating and price row (stuck to bottom)
                           SizedBox(
                             height: 20,
                             child: Row(
@@ -1134,11 +1250,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
-    final authService = context.watch<AuthService>();
-    
     return KeyboardListener(
       focusNode: FocusNode(),
       onKeyEvent: _handleKeyEvent,
@@ -1356,18 +1469,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           ],
                         ),
                       ),
-                      
-                      // Categories section
+                        // Categories section
                       SizedBox(
                         height: 180,
-                        child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: _categories.length,
-                          itemBuilder: (context, index) {
-                            return _buildCategoryCard(_categories[index], index);
-                          },
-                        ),
+                        child: _isLoadingCategories
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFFFF8000),
+                                ),
+                              )
+                            : _categories.isEmpty
+                                ? const Center(
+                                    child: Text(
+                                      'No categories available',
+                                      style: TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    physics: const BouncingScrollPhysics(),
+                                    itemCount: _categories.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildCategoryCard(_categories[index], index);
+                                    },
+                                  ),
                       ),
                       
                       // Section header for promotions

@@ -5,7 +5,7 @@ import 'product.dart';
 
 class SearchService {
   // Update this to your actual backend URL
-  static const String baseUrl = 'http://192.168.0.101:3000/api'; // Your local server
+  static const String baseUrl = 'http://192.168.0.123:3000/api'; // Your local server
   // For production: static const String baseUrl = 'https://your-domain.com/api';
   
   // Headers for API requests
