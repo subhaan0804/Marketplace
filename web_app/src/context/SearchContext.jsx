@@ -16,6 +16,7 @@ const initialState = {
   minPrice: '',
   maxPrice: '',
   sortBy: 'relevance',
+  minRating: '',
   
   // UI state
   loading: false,
@@ -57,7 +58,6 @@ function searchReducer(state, action) {
       
     case SEARCH_ACTIONS.SET_ERROR:
       return { ...state, error: action.payload, loading: false };
-      
     case SEARCH_ACTIONS.SET_SEARCH_RESULTS:
       return {
         ...state,
@@ -142,9 +142,20 @@ export function SearchProvider({ children }) {
       dispatch({ type: SEARCH_ACTIONS.SET_PRICE_RANGE, payload: priceRangeData });
     } catch (error) {
       console.error('Failed to initialize search data:', error);
-    }  }, []);
-  // Perform search
+    }  }, []);  // Perform search
   const performSearch = useCallback(async (searchParams = {}) => {
+    // Merge new params with current state to preserve existing values
+    const currentState = stateRef.current;
+    const mergedParams = {
+      query: searchParams.query !== undefined ? searchParams.query : currentState.query,
+      category: searchParams.category !== undefined ? searchParams.category : currentState.category,
+      minPrice: searchParams.minPrice !== undefined ? searchParams.minPrice : currentState.minPrice,
+      maxPrice: searchParams.maxPrice !== undefined ? searchParams.maxPrice : currentState.maxPrice,
+      sortBy: searchParams.sortBy !== undefined ? searchParams.sortBy : currentState.sortBy,
+      minRating: searchParams.minRating !== undefined ? searchParams.minRating : currentState.minRating,
+      page: searchParams.page !== undefined ? searchParams.page : currentState.currentPage
+    };
+
     dispatch({ 
       type: SEARCH_ACTIONS.SET_LOADING, 
       payload: true 
@@ -153,28 +164,25 @@ export function SearchProvider({ children }) {
     try {
       const params = new URLSearchParams();
       
-      if (searchParams.query) params.append('query', searchParams.query);
-      if (searchParams.category) params.append('category', searchParams.category);
-      if (searchParams.minPrice) params.append('minPrice', searchParams.minPrice);
-      if (searchParams.maxPrice) params.append('maxPrice', searchParams.maxPrice);
-      if (searchParams.sortBy) params.append('sortBy', searchParams.sortBy);
-      if (searchParams.page) params.append('page', searchParams.page);
-
-      const url = `/api/search?${params.toString()}`;
-      console.log('🌐 Making search request to:', url);
-
+      if (mergedParams.query) params.append('query', mergedParams.query);
+      if (mergedParams.category) params.append('category', mergedParams.category);
+      if (mergedParams.minPrice) params.append('minPrice', mergedParams.minPrice);
+      if (mergedParams.maxPrice) params.append('maxPrice', mergedParams.maxPrice);
+      if (mergedParams.sortBy) params.append('sortBy', mergedParams.sortBy);
+      if (mergedParams.minRating) params.append('minRating', mergedParams.minRating);
+      if (mergedParams.page) params.append('page', mergedParams.page);      const url = `/api/search?${params.toString()}`;
+      
       const response = await fetch(url);
       const data = await response.json();
       
-      console.log('📦 Full search response:', data);
-      
       if (response.ok && data.success) {
         const { products, pagination, meta } = data.data;
-        
-        console.log('📊 Products received:', products?.length || 0);
-        console.log('📄 Pagination data:', pagination);
-        console.log('💰 Meta data received:', meta);
-        
+          // Update search parameters in state
+        dispatch({
+          type: SEARCH_ACTIONS.SET_SEARCH_PARAMS,
+          payload: mergedParams
+        });
+
         dispatch({
           type: SEARCH_ACTIONS.SET_SEARCH_RESULTS,
           payload: {
@@ -185,9 +193,7 @@ export function SearchProvider({ children }) {
             hasNextPage: pagination.hasNextPage,
             hasPrevPage: pagination.hasPrevPage
           }
-        });
-
-        // Process metadata from backend response
+        });// Process metadata from backend response
         if (meta && (meta.minPrice !== undefined && meta.maxPrice !== undefined)) {
           const metadata = {
             priceRange: {
@@ -195,13 +201,10 @@ export function SearchProvider({ children }) {
               max: meta.maxPrice
             }
           };
-          console.log('✅ Setting metadata in context:', metadata);
           dispatch({
             type: SEARCH_ACTIONS.SET_SEARCH_METADATA,
             payload: metadata
           });
-        } else {
-          console.log('❌ No valid meta data found');
         }
 
         // Update URL
@@ -209,10 +212,8 @@ export function SearchProvider({ children }) {
         window.history.pushState({}, '', url);
         
       } else {
-        dispatch({ type: SEARCH_ACTIONS.SET_ERROR, payload: data.message || 'Search failed' });
-      }
+        dispatch({ type: SEARCH_ACTIONS.SET_ERROR, payload: data.message || 'Search failed' });      }
     } catch (error) {
-      console.error('💥 Search error:', error);
       dispatch({ type: SEARCH_ACTIONS.SET_ERROR, payload: error.message });
     } finally {
       dispatch({ type: SEARCH_ACTIONS.SET_LOADING, payload: false });
@@ -248,7 +249,7 @@ export function SearchProvider({ children }) {
       performSearch(urlParams);
     } else {
       // If no URL parameters, perform a default search to show all products
-      performSearch({ query: '', page: 1 });
+      performSearch({ page: 1 });
     }
   }, [performSearch]);
 

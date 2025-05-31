@@ -19,8 +19,7 @@ class SearchService {
    * @param {string} params.sortBy - Sort order
    * @param {boolean} params.inStock - Filter by stock availability
    * @returns {Promise<Object>} Search results with pagination
-   */
-  async searchProducts(params = {}) {
+   */  async searchProducts(params = {}) {
     try {
       const {
         query = '',
@@ -30,7 +29,8 @@ class SearchService {
         page = 1,
         limit = 12,
         sortBy = 'relevance',
-        inStock = false
+        inStock = false,
+        minRating = ''
       } = params;
 
       // Build query parameters
@@ -42,7 +42,9 @@ class SearchService {
       if (maxPrice) searchParams.append('maxPrice', maxPrice.toString());
       if (page) searchParams.append('page', page.toString());
       if (limit) searchParams.append('limit', limit.toString());
-      if (sortBy) searchParams.append('sortBy', sortBy);      if (inStock) searchParams.append('inStock', 'true');
+      if (sortBy) searchParams.append('sortBy', sortBy);
+      if (inStock) searchParams.append('inStock', 'true');
+      if (minRating) searchParams.append('minRating', minRating.toString());
 
       const url = `${API_ENDPOINTS.SEARCH.PRODUCTS}?${searchParams.toString()}`;
       

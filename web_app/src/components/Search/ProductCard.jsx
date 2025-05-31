@@ -48,7 +48,7 @@ const ProductCard = ({ product }) => {
               {[...Array(5)].map((_, index) => (
                 <span 
                   key={index} 
-                  className={`star ${index < Math.round(product.rating) ? 'filled' : ''}`}
+                  className={`star ${index < Math.floor(product.rating) ? 'filled' : ''}`}
                 >
                   ★
                 </span>

@@ -12,7 +12,8 @@ const FilterSidebar = () => {
     maxPrice,
     sortBy,
     minRating,
-    searchMetadata
+    searchMetadata,
+    performSearch
   } = useSearch();
 
   const {
@@ -24,19 +25,13 @@ const FilterSidebar = () => {
   } = useSearchFilters();
 
   const [localMinPrice, setLocalMinPrice] = useState(minPrice || '');
-  const [localMaxPrice, setLocalMaxPrice] = useState(maxPrice || '');
-  const [backendPriceRange, setBackendPriceRange] = useState({ min: 0, max: 1000 });
+  const [localMaxPrice, setLocalMaxPrice] = useState(maxPrice || '');  const [backendPriceRange, setBackendPriceRange] = useState({ min: 0, max: 1000 });
   const [hoveredRating, setHoveredRating] = useState(0);
-
-  console.log('🏪 FilterSidebar - searchMetadata received:', searchMetadata);
 
   // Update price range from search metadata
   useEffect(() => {
-    console.log('🔄 FilterSidebar useEffect - searchMetadata:', searchMetadata);
-    
     if (searchMetadata?.priceRange) {
       const { min, max } = searchMetadata.priceRange;
-      console.log('✅ Updating backend price range from ₹', min, 'to ₹', max);
       setBackendPriceRange({ min, max });
       
       setLocalMinPrice(minPrice || '');
@@ -61,12 +56,28 @@ const FilterSidebar = () => {
   const handleSortChange = (e) => {
     setSortBy(e.target.value);
   };
-
-  // Clear all filters
+  // Check if any filters are applied
+  const hasActiveFilters = () => {
+    return category || 
+           minPrice || 
+           maxPrice || 
+           (sortBy && sortBy !== 'relevance') || 
+           minRating;
+  };  // Clear all filters and show all products
   const handleClearAll = () => {
-    clearFilters();
+    // Clear local state immediately
     setLocalMinPrice('');
     setLocalMaxPrice('');
+    
+    // Perform search with all filters cleared (preserves current search query)
+    performSearch({ 
+      category: '', 
+      minPrice: '', 
+      maxPrice: '', 
+      sortBy: 'relevance', 
+      minRating: '',
+      page: 1 
+    });
   };
 
   // Clear price filter only
@@ -87,15 +98,16 @@ const FilterSidebar = () => {
   };
 
   return (
-    <div className="filter-sidebar">
-      <div className="filter-header">
+    <div className="filter-sidebar">      <div className="filter-header">
         <h3>Filters</h3>
-        <button 
-          className="clear-filters-btn"
-          onClick={handleClearAll}
-        >
-          Clear All
-        </button>
+        {hasActiveFilters() && (
+          <button 
+            className="clear-filters-btn"
+            onClick={handleClearAll}
+          >
+            Clear All
+          </button>
+        )}
       </div>
 
       {/* Sort By Filter */}
@@ -165,16 +177,10 @@ const FilterSidebar = () => {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Price Range Filter */}
+      </div>      {/* Price Range Filter */}
       <div className="filter-section">
         <h4>Price Range</h4>
         <div className="price-range">
-          <div className="price-range-info">
-            <small>Available range: ₹{backendPriceRange.min.toLocaleString()} - ₹{backendPriceRange.max.toLocaleString()}</small>
-          </div>
-          
           <div className="price-inputs">
             <div className="price-input-group">
               <label htmlFor="min-price">Min Price</label>

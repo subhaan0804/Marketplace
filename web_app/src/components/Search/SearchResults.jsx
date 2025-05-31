@@ -5,7 +5,8 @@ import FilterSidebar from './FilterSidebar';
 import ProductCard from './ProductCard';
 import './SearchResults.css';
 
-const SearchResults = () => {  const {
+const SearchResults = () => {
+  const {
     products,
     totalCount,
     currentPage,
@@ -17,8 +18,7 @@ const SearchResults = () => {  const {
     minPrice,
     maxPrice,
     sortBy,
-    performSearch
-  } = useSearch();
+    performSearch  } = useSearch();
 
   if (loading) {
     return (
@@ -53,8 +53,7 @@ const SearchResults = () => {  const {
         </div>
       </div>
     );
-  }
-  return (
+  }  return (
     <div className="search-results-container">
       <div className="search-layout">
         {/* Filter Sidebar */}
@@ -62,50 +61,89 @@ const SearchResults = () => {  const {
         
         {/* Main Content Area */}
         <div className="search-content">
-          {query && (
-            <div className="search-summary">
-              <h2>Search Results</h2>
-              <p>
-                {formatProductCount(totalCount || products.length)} found
-                {query && ` for "${query}"`}
-                {category && category !== 'all' && ` in ${category}`}
-              </p>
-            </div>
-          )}          {products.length > 0 && (
+          {products.length > 0 && (
             <div className="products-grid">
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
-          )}{/* Pagination */}
+          )}          {/* Pagination */}
           {totalPages > 1 && (
             <div className="pagination">
-              <p>
-                Showing {((currentPage - 1) * 12) + 1} - {Math.min(currentPage * 12, totalCount)} of {totalCount} results
-              </p>
-              
-              <div className="pagination-controls">
+              <div className="pagination-controls-new">
+                {/* Previous Button */}
                 <button
                   onClick={() => performSearch({ page: currentPage - 1 })}
                   disabled={currentPage === 1}
-                  className="prev-btn"
+                  className="pagination-btn prev-btn"
+                  title="Previous page"
                 >
-                  Previous
+                  ←
                 </button>
+                  {/* Page Number Buttons */}
+                {(() => {
+                  const generatePageNumbers = (current, total, maxVisible = 3) => {
+                    if (total <= maxVisible + 1) {
+                      // If total pages is small, show all pages
+                      return Array.from({ length: total }, (_, i) => i + 1);
+                    }
+                    
+                    // Always show first 3 pages or current page area
+                    if (current <= 3) {
+                      return [1, 2, 3];
+                    } else if (current >= total - 2) {
+                      // If near the end, show last 3 pages
+                      return [total - 2, total - 1, total];
+                    } else {
+                      // Show current page and one on each side
+                      return [current - 1, current, current + 1];
+                    }
+                  };
+                  
+                  const pageNumbers = generatePageNumbers(currentPage, totalPages);
+                  const shouldShowEllipsis = totalPages > 4 && pageNumbers[pageNumbers.length - 1] < totalPages - 1;
+                  const shouldShowLastPage = totalPages > 4 && !pageNumbers.includes(totalPages);
+                  
+                  return (
+                    <>
+                      {/* Numbered Page Buttons */}
+                      {pageNumbers.map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          onClick={() => performSearch({ page: pageNum })}
+                          className={`pagination-btn page-btn ${pageNum === currentPage ? 'active' : ''}`}
+                          title={`Go to page ${pageNum}`}
+                        >
+                          {pageNum}
+                        </button>
+                      ))}
+                      
+                      {/* Ellipsis and Last Page Button */}
+                      {shouldShowEllipsis && (
+                        <span className="pagination-ellipsis">...</span>
+                      )}
+                      
+                      {shouldShowLastPage && (
+                        <button
+                          onClick={() => performSearch({ page: totalPages })}
+                          className="pagination-btn page-btn"
+                          title="Go to last page"
+                        >
+                          {totalPages}
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
                 
-                <div className="page-indicator">
-                  <span>Page</span>
-                  <span className="current-page">{currentPage}</span>
-                  <span>of</span>
-                  <span>{totalPages}</span>
-                </div>
-                
+                {/* Next Button */}
                 <button
                   onClick={() => performSearch({ page: currentPage + 1 })}
                   disabled={currentPage === totalPages}
-                  className="next-btn"
+                  className="pagination-btn next-btn"
+                  title="Next page"
                 >
-                  Next
+                  →
                 </button>
               </div>
             </div>

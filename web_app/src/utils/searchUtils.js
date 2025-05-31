@@ -20,6 +20,7 @@ export function parseSearchURL() {
   const maxPrice = urlParams.get('maxPrice');
   const sortBy = urlParams.get('sortBy');
   const page = urlParams.get('page');
+  const minRating = urlParams.get('minRating');
 
   if (query) params.query = query;
   if (category) params.category = category;
@@ -27,6 +28,7 @@ export function parseSearchURL() {
   if (maxPrice) params.maxPrice = parseFloat(maxPrice);
   if (sortBy) params.sortBy = sortBy;
   if (page) params.page = parseInt(page, 10);
+  if (minRating) params.minRating = parseInt(minRating, 10);
 
   return params;
 }
@@ -51,9 +53,11 @@ export function buildSearchURL(params = {}) {
   }
   if (params.maxPrice && params.maxPrice > 0) {
     urlParams.set('maxPrice', params.maxPrice.toString());
-  }
-  if (params.sortBy && params.sortBy !== 'relevance') {
+  }  if (params.sortBy && params.sortBy !== 'relevance') {
     urlParams.set('sortBy', params.sortBy);
+  }
+  if (params.minRating && params.minRating > 0) {
+    urlParams.set('minRating', params.minRating.toString());
   }
   if (params.page && params.page > 1) {
     urlParams.set('page', params.page.toString());
@@ -100,11 +104,18 @@ export function validateSearchParams(params) {
   if (validated.minPrice && validated.maxPrice && validated.minPrice > validated.maxPrice) {
     [validated.minPrice, validated.maxPrice] = [validated.maxPrice, validated.minPrice];
   }
-
   // Validate sort option
   const validSortOptions = ['relevance', 'price_asc', 'price_desc', 'newest', 'oldest', 'rating'];
   if (params.sortBy && validSortOptions.includes(params.sortBy)) {
     validated.sortBy = params.sortBy;
+  }
+
+  // Validate minRating
+  if (params.minRating !== undefined) {
+    const minRating = parseInt(params.minRating, 10);
+    if (!isNaN(minRating) && minRating >= 1 && minRating <= 5) {
+      validated.minRating = minRating;
+    }
   }
 
   // Validate page
