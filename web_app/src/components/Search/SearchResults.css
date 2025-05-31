@@ -1,18 +1,18 @@
 /* Component-specific theme */
 .search-results-container {
   width: 100%;
-  padding: 20px;
   min-height: 400px;
   background: var(--search-bg);
-  margin-top: 20px; /* Add margin for category bar */
+  margin: 0;
+  padding: 0;
 }
 
 /* New Layout with Sidebar */
 .search-layout {
   display: flex;
   gap: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   position: relative;
   align-items: flex-start; /* Ensure proper alignment */
 }
@@ -22,10 +22,10 @@
     flex-direction: column;
     gap: 20px;
   }
-  
-  .search-results-container {
-    margin-top: 10px;
-    padding: 15px;
+
+  .filter-sidebar {
+    width: 100%;
+    margin-bottom: 20px;
   }
 }
 
@@ -160,7 +160,7 @@
 }
 
 .pagination p {
-  color: #EAE2B7 !important;
+  color: #eae2b7 !important;
   margin: 0;
   font-size: 16px;
   font-weight: 500;
@@ -180,7 +180,7 @@
 }
 
 .pagination-controls button {
-  background: linear-gradient(135deg, #FCBF49 0%, #F77F00 100%);
+  background: linear-gradient(135deg, #fcbf49 0%, #f77f00 100%);
   color: #003049 !important;
   border: none;
   padding: 12px 20px;
@@ -198,13 +198,18 @@
 }
 
 .pagination-controls button::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
   transition: left 0.5s;
 }
 
@@ -213,7 +218,7 @@
 }
 
 .pagination-controls button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #F77F00 0%, #FCBF49 100%);
+  background: linear-gradient(135deg, #f77f00 0%, #fcbf49 100%);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(252, 191, 73, 0.4);
 }
@@ -246,13 +251,13 @@
 }
 
 .page-indicator span {
-  color: #EAE2B7 !important;
+  color: #eae2b7 !important;
   font-size: 14px;
   font-weight: 500;
 }
 
 .current-page {
-  color: #FCBF49 !important;
+  color: #fcbf49 !important;
   font-weight: 700;
   font-size: 18px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -260,12 +265,12 @@
 
 /* Add icons to buttons */
 .pagination-controls button.prev-btn::before {
-  content: '← ';
+  content: "← ";
   margin-right: 4px;
 }
 
 .pagination-controls button.next-btn::after {
-  content: ' →';
+  content: " →";
   margin-left: 4px;
 }
 
@@ -306,7 +311,7 @@
     flex-direction: column;
     gap: 20px;
   }
-  
+
   .search-results-container {
     padding: 15px;
   }
@@ -333,6 +338,10 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }

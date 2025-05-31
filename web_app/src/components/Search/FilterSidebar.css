@@ -1,18 +1,18 @@
 /* FilterSidebar.css */
 .filter-sidebar {
-  background: #003049;
-  border: 1px solid rgba(234, 226, 183, 0.3);
+  background: transparent;
+  /* border: 1px solid rgba(0, 48, 73, 0.15); */
   border-radius: var(--border-radius);
   padding: 25px;
-  width: 320px;
-  height: fit-content;
-  position: sticky;
-  top: 120px; /* Adjusted for category bar height */
-  box-shadow: var(--box-shadow);
+  width: 380px;
+  height: 100%;
+  position: relative;
+  /* box-shadow: 0 px 12px rgba(0, 48, 73, 0.08); */
   box-sizing: border-box;
-  overflow: hidden;
   z-index: 10;
 }
+
+/* Add gradient fade effect at the bottom */
 
 /* Filter Header */
 .filter-header {
@@ -21,20 +21,20 @@
   align-items: center;
   margin-bottom: 25px;
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(234, 226, 183, 0.3);
+  border-bottom: 1px solid rgba(0, 48, 73, 0.15);
 }
 
 .filter-header h3 {
   margin: 0;
-  color: #EAE2B7;
+  color: #003049;
   font-size: 1.4rem;
   font-weight: 600;
 }
 
 .clear-filters-btn {
   background: transparent;
-  border: 1px solid #FCBF49;
-  color: #FCBF49;
+  border: 1px solid #003049;
+  color: #003049;
   cursor: pointer;
   font-size: 1rem;
   font-weight: 500;
@@ -44,8 +44,8 @@
 }
 
 .clear-filters-btn:hover {
-  background: #FCBF49;
-  color: #003049;
+  background: #f77f00;
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -56,7 +56,7 @@
 
 .filter-section h4 {
   margin: 0 0 15px 0;
-  color: #EAE2B7;
+  color: #003049;
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -65,17 +65,17 @@
 .sort-select {
   width: 100%;
   padding: 14px 18px;
-  border: 1px solid rgba(234, 226, 183, 0.3);
+  border: 1px solid rgba(0, 48, 73, 0.15);
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.15) 0%, rgba(234, 226, 183, 0.1) 100%);
-  color: #EAE2B7;
+  background: #ffffff;
+  color: #003049;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.08);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23EAE2B7' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23003049' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 12px center;
   background-repeat: no-repeat;
   background-size: 16px;
@@ -84,22 +84,22 @@
 
 .sort-select:focus {
   outline: none;
-  border-color: #FCBF49;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.2) 0%, rgba(234, 226, 183, 0.15) 100%);
-  box-shadow: 0 0 0 3px rgba(252, 191, 73, 0.2);
+  border-color: #f77f00;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1);
   transform: translateY(-1px);
 }
 
 .sort-select:hover {
-  border-color: #FCBF49;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.2) 0%, rgba(234, 226, 183, 0.15) 100%);
+  border-color: #f77f00;
+  background: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 48, 73, 0.3);
+  box-shadow: 0 3px 8px rgba(0, 48, 73, 0.12);
 }
 
 .sort-select option {
-  background: #003049;
-  color: #EAE2B7;
+  background: #ffffff;
+  color: #003049;
   padding: 8px;
   font-weight: 500;
 }
@@ -108,17 +108,17 @@
 .category-select {
   width: 100%;
   padding: 14px 18px;
-  border: 1px solid rgba(234, 226, 183, 0.3);
+  border: 1px solid rgba(0, 48, 73, 0.15);
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.15) 0%, rgba(234, 226, 183, 0.1) 100%);
-  color: #EAE2B7;
+  background: #ffffff;
+  color: #003049;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 48, 73, 0.08);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23EAE2B7' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23003049' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 12px center;
   background-repeat: no-repeat;
   background-size: 16px;
@@ -128,22 +128,22 @@
 
 .category-select:focus {
   outline: none;
-  border-color: #FCBF49;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.2) 0%, rgba(234, 226, 183, 0.15) 100%);
-  box-shadow: 0 0 0 3px rgba(252, 191, 73, 0.2);
+  border-color: #f77f00;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1);
   transform: translateY(-1px);
 }
 
 .category-select:hover {
-  border-color: #FCBF49;
-  background: linear-gradient(135deg, rgba(234, 226, 183, 0.2) 0%, rgba(234, 226, 183, 0.15) 100%);
+  border-color: #f77f00;
+  background: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 48, 73, 0.3);
+  box-shadow: 0 3px 8px rgba(0, 48, 73, 0.12);
 }
 
 .category-select option {
-  background: #003049;
-  color: #EAE2B7;
+  background: #ffffff;
+  color: #003049;
   padding: 8px;
   font-weight: 500;
   text-transform: capitalize;
@@ -163,13 +163,13 @@
 }
 
 .price-range-info small {
-  color: #EAE2B7;
+  color: #003049;
   font-size: 0.85rem;
   font-weight: 500;
-  background: rgba(234, 226, 183, 0.1);
+  background: rgba(0, 48, 73, 0.05);
   padding: 8px 12px;
   border-radius: 6px;
-  border: 1px solid rgba(234, 226, 183, 0.2);
+  border: 1px solid rgba(0, 48, 73, 0.15);
   display: inline-block;
 }
 
@@ -187,18 +187,18 @@
 }
 
 .price-input-group label {
-  color: #EAE2B7;
+  color: #003049;
   font-size: 0.85rem;
   font-weight: 500;
   opacity: 0.9;
 }
 
 .price-input {
-  background: rgba(234, 226, 183, 0.1);
-  border: 1px solid rgba(234, 226, 183, 0.3);
+  background: #ffffff;
+  border: 1px solid rgba(0, 48, 73, 0.15);
   border-radius: 6px;
   padding: 12px 14px;
-  color: #EAE2B7;
+  color: #003049;
   font-size: 0.95rem;
   width: 100%;
   transition: var(--transition);
@@ -208,13 +208,13 @@
 
 .price-input:focus {
   outline: none;
-  border-color: #FCBF49;
-  background: rgba(234, 226, 183, 0.15);
-  box-shadow: 0 0 0 3px rgba(252, 191, 73, 0.2);
+  border-color: #f77f00;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.1);
 }
 
 .price-input::placeholder {
-  color: rgba(234, 226, 183, 0.6);
+  color: rgba(0, 48, 73, 0.5);
 }
 
 .price-buttons {
@@ -226,35 +226,35 @@
 .apply-price-btn {
   flex: 1;
   padding: 14px 18px;
-  background: linear-gradient(135deg, #FCBF49 0%, #F77F00 100%);
-  color: #003049;
+  background: linear-gradient(135deg, #f77f00 0%, #fcbf49 100%);
+  color: #ffffff;
   border: none;
   border-radius: 8px;
   cursor: pointer;
   font-size: 1rem;
   font-weight: 600;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(252, 191, 73, 0.3);
+  box-shadow: 0 2px 8px rgba(247, 127, 0, 0.2);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .apply-price-btn:hover {
-  background: linear-gradient(135deg, #F77F00 0%, #FCBF49 100%);
+  background: linear-gradient(135deg, #fcbf49 0%, #f77f00 100%);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(252, 191, 73, 0.4);
+  box-shadow: 0 4px 12px rgba(247, 127, 0, 0.3);
 }
 
 .apply-price-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(252, 191, 73, 0.3);
+  box-shadow: 0 2px 6px rgba(247, 127, 0, 0.2);
 }
 
 .clear-price-btn {
   padding: 14px 16px;
   background: transparent;
-  color: #EAE2B7;
-  border: 1px solid rgba(234, 226, 183, 0.3);
+  color: #003049;
+  border: 1px solid rgba(0, 48, 73, 0.15);
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -263,9 +263,9 @@
 }
 
 .clear-price-btn:hover {
-  background: rgba(234, 226, 183, 0.1);
-  border-color: #FCBF49;
-  color: #FCBF49;
+  background: rgba(0, 48, 73, 0.05);
+  border-color: #f77f00;
+  color: #f77f00;
   transform: translateY(-1px);
 }
 
@@ -279,12 +279,12 @@
 
 .stars-row {
   display: flex;
-  gap: 8px;
+  gap: 14px;
   justify-content: center;
 }
 
 .star-clickable {
-  font-size: 28px;
+  font-size: 48px;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
@@ -293,13 +293,13 @@
 }
 
 .star-clickable.filled {
-  color: #FCBF49;
-  text-shadow: 0 2px 4px rgba(252, 191, 73, 0.4);
+  color: #f77f00;
+  text-shadow: 0 2px 4px rgba(247, 127, 0, 0.2);
   transform: scale(1.1);
 }
 
 .star-clickable.empty {
-  color: rgba(234, 226, 183, 0.3);
+  color: rgba(0, 48, 73, 0.15);
 }
 
 .star-clickable:hover {
@@ -307,7 +307,7 @@
 }
 
 .star-clickable:active {
-  transform: scale(1.0);
+  transform: scale(1);
 }
 
 .rating-clear {
@@ -316,8 +316,8 @@
 
 .clear-rating-btn {
   background: transparent;
-  border: 1px solid rgba(234, 226, 183, 0.3);
-  color: #EAE2B7;
+  border: 1px solid rgba(0, 48, 73, 0.15);
+  color: #003049;
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -327,9 +327,9 @@
 }
 
 .clear-rating-btn:hover {
-  border-color: #FCBF49;
-  color: #FCBF49;
-  background: rgba(252, 191, 73, 0.1);
+  border-color: #f77f00;
+  color: #f77f00;
+  background: rgba(0, 48, 73, 0.05);
   transform: translateY(-1px);
 }
 
@@ -341,7 +341,7 @@
     position: static;
     padding: 20px;
   }
-  
+
   .filter-header {
     flex-direction: column;
     gap: 10px;
@@ -358,16 +358,16 @@
     align-self: center;
     width: fit-content;
   }
-  
+
   .filter-section {
     margin-bottom: 20px;
   }
-  
+
   .price-inputs {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .price-buttons {
     flex-direction: column;
   }
