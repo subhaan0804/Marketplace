@@ -4,14 +4,36 @@ const buildSearchPipeline = (filters) => {
   // 1. Search Logic: Atlas Search for fuzzy=1, Regex for fuzzy=0
   if (filters.query && filters.query.length > 0) {
     if (filters.fuzzy === 1) {
-      // Use Atlas Search for fuzzy matching
+      // Use Atlas Search with hybrid autocomplete + text approach
       const searchStage = {
         $search: {
           index: "fuzzySearchForProducts", // ✅ Use the name of your Atlas Search index here
-          text: {
-            query: filters.query,
-            path: ["name", "description", "brand", "tags"],
-            fuzzy: { maxEdits: 2, prefixLength: 1 }
+          compound: {
+            should: [
+              {
+                autocomplete: {
+                  query: filters.query,
+                  path: "name",
+                  fuzzy: {
+                    maxEdits: 1,
+                    prefixLength: 1
+                  },
+                  score: { boost: { value: 2 } } 
+                }
+              },
+              {
+                text: {
+                  query: filters.query,
+                  path: ["brand", "description", "tags"],
+                  fuzzy: {
+                    maxEdits: 2,
+                    prefixLength: 1
+                  },
+                  score: { boost: { value: 1 } } 
+                }
+              }
+            ],
+            minimumShouldMatch: 1 
           }
         }
       };
