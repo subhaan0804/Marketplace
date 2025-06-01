@@ -4,7 +4,9 @@ const {
   searchProducts,
   getSearchSuggestions,
   getCategories,
-  getPriceRange
+  getPriceRange,
+  getBrands,
+  getBrandList
 } = require('../controllers/searchController');
 
 // Main search endpoint
@@ -22,5 +24,15 @@ router.get('/categories', getCategories);
 // Get price range for filters
 // GET /api/search/price-range
 router.get('/price-range', getPriceRange);
+
+// Get detailed brand information for a specific category (or all brands if no category specified)
+// GET /api/search/brands?category=Electronics
+// GET /api/search/brands (for all brands with detailed info)
+router.get('/brands', getBrands);
+
+// Get simple brand list for a specific category (or all brands if no category specified)
+// GET /api/search/brand-list?category=Electronics
+// GET /api/search/brand-list (for all brand names only)
+router.get('/brand-list', getBrandList);
 
 module.exports = router;

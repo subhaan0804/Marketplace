@@ -1,5 +1,6 @@
 const Product = require('../models/Product');
-const { buildSearchPipeline } = require('../utils/searchPipeline');
+const { buildSearchPipeline } = require('../services/searchPipeline');
+const { getSearchSuggestions: getSuggestionsService } = require('../services/suggestionsService');
 
 // Main search function
 const searchProducts = async (req, res) => {
@@ -130,187 +131,19 @@ const searchProducts = async (req, res) => {
   }
 };
 
-// Get search suggestions (autocomplete)
+// Get search suggestions (autocomplete) - Now using suggestions service
 const getSearchSuggestions = async (req, res) => {
   try {
     const { query, fuzzy = 1 } = req.query;
     
-    if (!query || query.length < 2) {
-      return res.json({
-        success: true,
-        data: { suggestions: [] }
-      });
-    }
-
-    const fuzzyValue = parseInt(fuzzy);
-    let suggestionsPipeline;
-    let usedFallback = false;
-
-    if (fuzzyValue === 1) {
-      // Use Atlas Search compound approach for suggestions
-      suggestionsPipeline = [
-        {
-          $search: {
-            index: "fuzzySearchForProducts",
-            compound: {
-              should: [
-                {
-                  autocomplete: {
-                    query: query,
-                    path: "name",
-                    fuzzy: {
-                      maxEdits: 1,
-                      prefixLength: 1
-                    },
-                    score: { boost: { value: 2 } }
-                  }
-                },
-                {
-                  text: {
-                    query: query,
-                    path: ["brand", "tags"],
-                    fuzzy: {
-                      maxEdits: 2,
-                      prefixLength: 1
-                    },
-                    score: { boost: { value: 1 } }
-                  }
-                }
-              ],
-              minimumShouldMatch: 1
-            }
-          }
-        },
-        {
-          $addFields: {
-            searchScore: { $meta: "searchScore" }
-          }
-        },
-        {
-          $match: { isActive: true }
-        },
-        {
-          $project: {
-            name: 1,
-            brand: 1,
-            tags: 1,
-            searchScore: 1
-          }
-        },
-        {
-          $sort: { searchScore: -1 }
-        },
-        {
-          $limit: 20
-        }
-      ];
-
-      // Execute Atlas Search
-      const searchResults = await Product.aggregate(suggestionsPipeline);
-
-      // Extract unique suggestions
-      const names = [...new Set(searchResults.map(r => r.name))].slice(0, 5);
-      const brands = [...new Set(searchResults.map(r => r.brand))].slice(0, 3);
-      const tags = [...new Set(searchResults.flatMap(r => r.tags || []))].slice(0, 2);
-      const suggestionList = [...names, ...brands, ...tags];
-
-      // Fallback: If Atlas Search returns no suggestions, try regex
-      if (suggestionList.length === 0) {
-        usedFallback = true;
-        
-        // Fallback to regex search
-        const fallbackPipeline = [
-          {
-            $match: {
-              isActive: true,
-              $or: [
-                { name: { $regex: query, $options: 'i' } },
-                { brand: { $regex: query, $options: 'i' } },
-                { tags: { $in: [new RegExp(query, 'i')] } }
-              ]
-            }
-          },
-          {
-            $project: {
-              name: 1,
-              brand: 1,
-              tags: 1
-            }
-          },
-          {
-            $limit: 20
-          }
-        ];
-
-        const fallbackResults = await Product.aggregate(fallbackPipeline);
-
-        // Extract unique suggestions from fallback
-        const fallbackNames = [...new Set(fallbackResults.map(r => r.name))].slice(0, 5);
-        const fallbackBrands = [...new Set(fallbackResults.map(r => r.brand))].slice(0, 3);
-        const fallbackTags = [...new Set(fallbackResults.flatMap(r => r.tags || []))].slice(0, 2);
-        const fallbackList = [...fallbackNames, ...fallbackBrands, ...fallbackTags];
-
-        return res.json({
-          success: true,
-          data: { 
-            suggestions: fallbackList,
-            searchMode: 'regex'
-          }
-        });
-      }
-
-      return res.json({
-        success: true,
-        data: { 
-          suggestions: suggestionList,
-          searchMode: 'atlas'
-        }
-      });
-
-    } else {
-      // Use regular regex for non-fuzzy suggestions
-      suggestionsPipeline = [
-        {
-          $match: {
-            isActive: true,
-            $or: [
-              { name: { $regex: query, $options: 'i' } },
-              { brand: { $regex: query, $options: 'i' } },
-              { tags: { $in: [new RegExp(query, 'i')] } }
-            ]
-          }
-        },
-        {
-          $project: {
-            name: 1,
-            brand: 1,
-            tags: 1
-          }
-        },
-        {
-          $limit: 20
-        }
-      ];
-
-      const regexResults = await Product.aggregate(suggestionsPipeline);
-
-      // Extract unique suggestions
-      const regexNames = [...new Set(regexResults.map(r => r.name))].slice(0, 5);
-      const regexBrands = [...new Set(regexResults.map(r => r.brand))].slice(0, 3);
-      const regexTags = [...new Set(regexResults.flatMap(r => r.tags || []))].slice(0, 2);
-      const suggestionList = [...regexNames, ...regexBrands, ...regexTags];
-
-      return res.json({
-        success: true,
-        data: { 
-          suggestions: suggestionList,
-          searchMode: 'regex'
-        }
-      });
-    }
+    // Call the suggestions service with the same parameters
+    const result = await getSuggestionsService({ query, fuzzy });
+    
+    // Return the result directly (service handles response format)
+    res.json(result);
 
   } catch (error) {
-    console.error('Suggestions error:', error);
+    console.error('Suggestions controller error:', error);
     res.status(500).json({
       success: false,
       message: 'Error getting suggestions',
@@ -377,9 +210,118 @@ const getPriceRange = async (req, res) => {
   }
 };
 
+// Get detailed brand information for a specific category (or all brands if no category specified)
+const getBrands = async (req, res) => {
+  try {
+    const { category } = req.query;
+    
+    // Build match stage for ALL products (both active and inactive)
+    const allProductsMatchStage = {};
+    if (category && category.trim() !== '') {
+      allProductsMatchStage.category = category.trim();
+    }
+
+    // Aggregate pipeline to get brands with product counts and additional info
+    const brandsAggregation = await Product.aggregate([
+      { $match: allProductsMatchStage }, // ✅ Match ALL products first
+      {
+        $group: {
+          _id: "$brand",
+          totalProducts: { $sum: 1 }, // Count all products
+          inactiveProducts: {
+            $sum: { $cond: [{ $eq: ["$isActive", false] }, 1, 0] }
+          },
+          minPrice: { $min: "$price" },
+          maxPrice: { $max: "$price" },
+          avgRating: { $avg: "$rating" },
+          totalStock: { $sum: "$stock" }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          brand: "$_id",
+          productCount: { $subtract: ["$totalProducts", "$inactiveProducts"] }, // Calculate active products
+          totalProducts: 1,
+          inactiveProducts: 1,
+          priceRange: {
+            min: "$minPrice",
+            max: "$maxPrice"
+          },
+          avgRating: { $round: ["$avgRating", 1] },
+          totalStock: 1
+        }
+      },
+      {
+        $sort: { 
+          totalProducts: -1,  // Sort by total products (including inactive)
+          brand: 1
+        }
+      }
+    ]);
+
+    res.json({
+      success: true,
+      data: { 
+        brands: brandsAggregation,
+        category: category || 'all',
+        totalBrands: brandsAggregation.length
+      }
+    });
+
+  } catch (error) {
+    console.error('Brands error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error getting brands',
+      error: error.message
+    });
+  }
+};
+
+// Get simple brand list for a specific category (or all brands if no category specified)
+const getBrandList = async (req, res) => {
+  try {
+    const { category } = req.query;
+    
+    // Build match stage for ALL products (both active and inactive)
+    const allProductsMatchStage = {};
+    if (category && category.trim() !== '') {
+      allProductsMatchStage.category = category.trim();
+    }
+
+    // Get distinct brands from ALL products (not just active ones)
+    const brands = await Product.distinct('brand', allProductsMatchStage);
+    
+    // Filter out null/undefined brands and sort
+    const validBrands = brands
+      .filter(brand => brand && brand.trim() !== '')
+      .sort();
+
+    res.json({
+      success: true,
+      data: {
+        brands: validBrands,
+        category: category || 'all',
+        totalBrands: validBrands.length
+      }
+    });
+
+  } catch (error) {
+    console.error('Brand list error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error getting brand list',
+      error: error.message
+    });
+  }
+};
+
 module.exports = {
   searchProducts,
   getSearchSuggestions,
   getCategories,
-  getPriceRange
+  getPriceRange,
+  getBrands,
+  getBrandList
 };
