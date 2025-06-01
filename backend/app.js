@@ -5,7 +5,6 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const authRoutes = require("./routes/authRoutes");
 const searchRoutes = require('./routes/searchRoutes');
-const { seedDatabase, forceSeedDatabase } = require("./utils/seedData");
 
 // MongoDB connection
 const connectStart = Date.now();
@@ -13,8 +12,6 @@ mongoose.connect(process.env.MONGODB_URI)
 .then(async () => {
   const connectTime = Date.now() - connectStart;
   console.log(`Connected to MongoDB in ${connectTime} ms`);
-  // await seedDatabase();
-  // console.log("Seeding done.")
 })
 .catch((error) => {
   console.error('MongoDB connection error:', error);
