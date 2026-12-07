@@ -2,7 +2,7 @@ require('dotenv').config();
 const { MongoClient } = require('mongodb');
 
 async function runFuzzySearch() {
-  const client = new MongoClient("mongodb+srv://username:password@cluster0.xuzue.mongodb.net/findit");
+  const client = new MongoClient(process.env.MONGODB_URI);
 
   try {
     await client.connect();

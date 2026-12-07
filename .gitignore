@@ -128,3 +128,7 @@ mobile_app/app.*.map.json
 mobile_app/android/app/debug/
 mobile_app/android/app/profile/
 mobile_app/android/app/release/
+
+# Firebase credentials (download from the Firebase console)
+**/serviceAccountKey.json
+mobile_app/android/app/google-services.json

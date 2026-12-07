@@ -280,7 +280,8 @@ const documentsToInsert = [
   ];
 
 async function insertDocuments() {
-  const mongoUri = 'mongodb+srv://<user>:<password>@cluster0.xuzue.mongodb.net/findit'; // *** IMPORTANT: REPLACE WITH YOUR ACTUAL MONGODB URI ***
+  require('dotenv').config();
+  const mongoUri = process.env.MONGODB_URI;
 
   try {
     await mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
